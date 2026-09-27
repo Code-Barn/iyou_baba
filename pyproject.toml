@@ -1,6 +1,6 @@
 [project]
 name = "iyou-baba"
-version = "0.1.0"
+version = "1.0"
 description = "Sovereign sticker vault, discovery index, curation desk, and headless pack API serving iyou_draw and ecosystem clients."
 readme = "README.md"
 authors = [
@@ -36,4 +36,3 @@ exclude = ["docs"]
 
 [tool.ruff.lint]
 ignore = ["RUF012", "BLE001"]
-
