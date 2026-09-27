@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Curate & Edit {{ pack.title }} — iyou_baba Foundry{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+  <!-- Breadcrumbs & Navigation -->
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-2 text-xs font-mono text-slate-500">
+      <a href="/" class="hover:text-blue-500 transition">Packs</a>
+      <span>/</span>
+      <a href="{% url 'pack_detail' pack.slug %}" class="hover:text-blue-500 transition">{{ pack.slug }}</a>
+      <span>/</span>
+      <span class="text-slate-800 dark:text-slate-200 font-medium">Foundry Edit</span>
+    </div>
+
+    <!-- Motion Pause Toggle -->
+    <button type="button"
+            class="baba-motion-toggle-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono flex items-center gap-1.5 transition"
+            onclick="babaDesk.toggleMotion()">
+      <span>⏸</span>
+      <span>Pause Motion</span>
+    </button>
+  </div>
+
+  <!-- Curator Command: Sovereign Spotlight Ribbon -->
+  {% if is_curator %}
+  <div class="jolly-ribbon rounded-2xl p-5 text-white shadow-xl border border-blue-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-xl shrink-0">
+        👑
+      </div>
+      <div>
+        <div class="font-bold text-sm flex items-center gap-2">
+          <span>Curator Sovereign Command Desk</span>
+          {% if pack.is_canonical_default %}
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-extrabold uppercase tracking-wider">
+              Active Canonical Default
+            </span>
+          {% else %}
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold uppercase tracking-wider">
+              Eligible for Default Promotion
+            </span>
+          {% endif %}
+        </div>
+        <p class="text-xs text-blue-100 opacity-90">
+          Promote this pack to global canonical default for <code class="font-mono bg-blue-900/60 px-1 py-0.5 rounded">iyou_draw</code> and mesh satellites.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 shrink-0">
+      {% if not pack.is_canonical_default %}
+      <button type="button"
+              id="btn-promote-canonical"
+              class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-lg transition flex items-center gap-2"
+              onclick="babaDesk.curateSetDefault('{{ pack.slug }}', this)">
+        <span>⭐ Promote to Ecosystem Default</span>
+      </button>
+      {% else %}
+      <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-mono">
+        ✓ Serving as Ecosystem Default
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Pack Metadata Editor -->
+  <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+    <div class="flex items-center justify-between pb-6 border-b border-slate-100 dark:border-slate-800">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Pack Foundry & Sequencer</h1>
+        <p class="text-xs text-slate-500 font-mono mt-1">
+          Owner DID: {{ pack.owner_did }} • Slug: {{ pack.slug }}
+        </p>
+      </div>
+
+      <a href="{% url 'pack_detail' pack.slug %}" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+        ← Back to Detail
+      </a>
+    </div>
+
+    <form method="POST" class="pt-6 space-y-4">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" for="pack-title">
+            Pack Title
+          </label>
+          <input type="text"
+                 id="pack-title"
+                 name="title"
+                 value="{{ pack.title }}"
+                 required
+                 class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" for="pack-slug-display">
+            Pack Slug (Permanent)
+          </label>
+          <input type="text"
+                 id="pack-slug-display"
+                 value="{{ pack.slug }}"
+                 disabled
+                 class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/50 text-slate-500 text-sm font-mono cursor-not-allowed">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" for="pack-desc">
+          Description
+        </label>
+        <textarea id="pack-desc"
+                  name="description"
+                  rows="2"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">{{ pack.description }}</textarea>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="checkbox"
+                 name="is_public"
+                 {% if pack.is_public %}checked{% endif %}
+                 class="w-4 h-4 text-blue-600 rounded border-slate-300 dark:border-slate-700 focus:ring-blue-500">
+          <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Publicly discoverable in catalog</span>
+        </label>
+
+        <button type="submit"
+                class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow transition">
+          Save Pack Settings
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Multi-Asset Batch Uploader Zone -->
+  <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span>📤</span>
+          <span>Batch Multi-Asset Uploader</span>
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Drag & drop SVGs, PNGs, and GIFs directly into <strong class="text-slate-700 dark:text-slate-300">{{ pack.title }}</strong>.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="text-xs text-slate-400 font-mono">Category Tag:</label>
+        <input type="text"
+               id="batch-category-input"
+               placeholder="e.g. Reactions"
+               value="Reactions"
+               class="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 font-mono">
+      </div>
+    </div>
+
+    <!-- Drop Zone -->
+    <div id="batch-drop-zone"
+         class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-8 text-center bg-slate-50/50 dark:bg-slate-800/30 transition cursor-pointer flex flex-col items-center justify-center gap-2">
+      <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-2xl">
+        ⚡
+      </div>
+      <div class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+        Drag & drop stickers here, or <span class="text-blue-500 underline">browse files</span>
+      </div>
+      <p class="text-xs text-slate-400 font-mono">
+        Supports .svg, .png, .gif, .webp • Auto-sanitizes SVGs • Inspects GIF FPS
+      </p>
+      <input type="file" id="batch-file-input" multiple accept=".svg,.png,.gif,.webp,image/*" class="hidden">
+    </div>
+
+    <!-- Batch Upload Progress Manifest -->
+    <div id="batch-upload-progress" class="hidden space-y-2 pt-2">
+      <div class="text-xs font-mono uppercase tracking-wider text-slate-400 flex items-center justify-between">
+        <span>Batch Ingestion Queue</span>
+        <span id="batch-progress-summary">0 / 0</span>
+      </div>
+      <div id="batch-progress-items" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Visual Reordering & Sequencer Grid -->
+  <div class="space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span>🎛️</span>
+          <span>Pack Sequencer & Arrangement</span>
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Click arrows <span class="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">[ ◀ ]</span> and <span class="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">[ ▶ ]</span> to re-sequence stickers. Order is saved automatically.
+        </p>
+      </div>
+
+      <span class="text-xs font-mono text-slate-400">{{ items.count }} Stickers in Pack</span>
+    </div>
+
+    <div id="pack-sequencer-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+      {% for item in items %}
+      <div class="pack-sequencer-card sticker-card relative p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-between group shadow-xs transition"
+           data-sticker-id="{{ item.sticker.id }}">
+        
+        <!-- Animated Badge -->
+        {% if item.sticker.is_animated %}
+          <span class="baba-animated-badge absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-blue-500/90 text-white tracking-wider z-10 shadow-xs">
+            GIF ({{ item.sticker.fps|floatformat:0 }} FPS)
+          </span>
+        {% endif %}
+
+        <!-- Top Order & Category -->
+        <div class="w-full flex items-center justify-between text-[10px] font-mono text-slate-400 mb-2">
+          <span class="order-index-badge px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-bold">
+            #{{ item.order }}
+          </span>
+          <span class="truncate max-w-[80px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            {{ item.category_tag|default:"Custom" }}
+          </span>
+        </div>
+
+        <!-- Preview Graphic -->
+        <div class="w-20 h-20 my-2 flex items-center justify-center">
+          {% if item.sticker.fallback_svg_data %}
+            <div class="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">
+              {{ item.sticker.fallback_svg_data|safe }}
+            </div>
+          {% else %}
+            <img src="{{ item.sticker.blossom_url }}" alt="{{ item.sticker.title }}" class="max-w-full max-h-full object-contain" loading="lazy">
+          {% endif %}
+        </div>
+
+        <!-- Title & Dimensions -->
+        <div class="w-full text-center space-y-1 mb-3">
+          <h4 class="font-bold text-xs text-slate-800 dark:text-slate-200 truncate" title="{{ item.sticker.title }}">
+            {{ item.sticker.title }}
+          </h4>
+          <p class="text-[10px] font-mono text-slate-400">
+            {{ item.sticker.width }}×{{ item.sticker.height }} • {{ item.sticker.mime_type|slice:":10" }}
+          </p>
+        </div>
+
+        <!-- Reorder & Removal Controls -->
+        <div class="w-full pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1">
+          <button type="button"
+                  class="btn-move-left flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold transition"
+                  title="Move left"
+                  onclick="babaDesk.movePackItem('{{ pack.slug }}', '{{ item.sticker.id }}', 'left')">
+            ◀
+          </button>
+
+          <button type="button"
+                  class="btn-remove-sticker px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-mono font-bold transition"
+                  title="Remove from pack"
+                  onclick="babaDesk.removePackSticker('{{ pack.slug }}', '{{ item.sticker.id }}')">
+            ✕
+          </button>
+
+          <button type="button"
+                  class="btn-move-right flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold transition"
+                  title="Move right"
+                  onclick="babaDesk.movePackItem('{{ pack.slug }}', '{{ item.sticker.id }}', 'right')">
+            ▶
+          </button>
+        </div>
+
+      </div>
+      {% empty %}
+      <div id="empty-sequencer-placeholder" class="col-span-full py-12 text-center text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+        No stickers in this pack yet. Drop files above to populate the pack!
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    const packSlug = "{{ pack.slug }}";
+    const dropZone = document.getElementById('batch-drop-zone');
+    const fileInput = document.getElementById('batch-file-input');
+    const progressContainer = document.getElementById('batch-upload-progress');
+    const progressList = document.getElementById('batch-progress-items');
+    const progressSummary = document.getElementById('batch-progress-summary');
+    const categoryInput = document.getElementById('batch-category-input');
+
+    if (!dropZone || !fileInput) return;
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-blue-500', 'bg-blue-50/20');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-blue-500', 'bg-blue-50/20');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      if (dt && dt.files && dt.files.length > 0) {
+        handleBatchUpload(Array.from(dt.files));
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files.length > 0) {
+        handleBatchUpload(Array.from(fileInput.files));
+      }
+    });
+
+    async function handleBatchUpload(files) {
+      if (files.length === 0) return;
+      progressContainer.classList.remove('hidden');
+      progressList.innerHTML = '';
+
+      let successCount = 0;
+      const total = files.length;
+      const categoryTag = (categoryInput ? categoryInput.value : '').trim() || 'Custom';
+
+      for (let i = 0; i < total; i++) {
+        const file = files[i];
+        progressSummary.textContent = `${i + 1} / ${total}`;
+
+        const itemRow = document.createElement('div');
+        itemRow.className = 'flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-mono border border-slate-200 dark:border-slate-700';
+        itemRow.innerHTML = `
+          <span class="truncate max-w-[200px] text-slate-700 dark:text-slate-300">${file.name}</span>
+          <span class="text-blue-500 animate-pulse">Uploading...</span>
+        `;
+        progressList.appendChild(itemRow);
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('pack_slug', packSlug);
+        formData.append('category_tag', categoryTag);
+        formData.append('title', file.name.replace(/\.[^/.]+$/, ''));
+
+        try {
+          const resp = await fetch('/api/v1/stickers/upload/', {
+            method: 'POST',
+            body: formData,
+          });
+          const data = await resp.json();
+
+          if (resp.ok) {
+            successCount++;
+            itemRow.querySelector('span:last-child').className = 'text-emerald-500 font-bold';
+            itemRow.querySelector('span:last-child').textContent = '✓ Uploaded';
+          } else {
+            itemRow.querySelector('span:last-child').className = 'text-rose-500';
+            itemRow.querySelector('span:last-child').textContent = `✕ ${data.error || 'Failed'}`;
+          }
+        } catch (err) {
+          itemRow.querySelector('span:last-child').className = 'text-rose-500';
+          itemRow.querySelector('span:last-child').textContent = `✕ Error: ${err.message}`;
+        }
+      }
+
+      if (successCount > 0) {
+        window.babaDesk.showToast(`Uploaded ${successCount} stickers to pack!`, 'success');
+        setTimeout(() => window.location.reload(), 1200);
+      }
+    }
+  })();
+</script>
+{% endblock %}

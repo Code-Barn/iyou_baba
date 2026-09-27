@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}iyou_baba — Sovereign Sticker Vault & Discovery Index{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+  <!-- Jolly Baba Ribbon for Elevated Curators (Architectural Invariant #3) -->
+  {% if is_curator %}
+  <div class="jolly-ribbon rounded-2xl p-4 text-white shadow-xl border border-blue-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-xl shrink-0">
+        👑
+      </div>
+      <div>
+        <div class="font-bold text-sm flex items-center gap-2">
+          <span>Jolly Baba Curation Desk Active</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold uppercase tracking-wider">
+            {% if is_jolly_baba %}SOVEREIGN ROOT{% else %}CURATOR{% endif %}
+          </span>
+        </div>
+        <p class="text-xs text-blue-100 opacity-90">
+          Authority to curate canonical ecosystem defaults for <code class="font-mono bg-blue-900/60 px-1 py-0.5 rounded">iyou_draw</code> and mesh satellites.
+        </p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="/admin/stickers/stickerpack/" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-mono transition">
+        Manage in Admin ↗
+      </a>
+      <a href="/foundry/" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow transition">
+        + Mint Sticker
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Hero Header & Ecosystem Quick Actions -->
+  <div class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm">
+    <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-3xl space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-mono">
+        <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+        <span>Content-Addressed Sovereign Vault</span>
+        <span>•</span>
+        <span>{{ total_stickers }} Stickers Cached</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+        Sticker Vault & Headless Pack API
+      </h1>
+
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+        The sovereign sticker index and curation desk powering <span class="font-semibold text-slate-800 dark:text-slate-200">iyou_draw</span>.
+        Zero client secrets, SHA-256 content addressability, sanitized inline SVG fallbacks, and Blossom BUD-01 delivery.
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="pt-2 flex flex-wrap items-center gap-3">
+        <!-- Copy for iyou_draw Drawer Link -->
+        <button type="button"
+                id="btn-copy-drawer-link"
+                class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2"
+                onclick="babaDesk.copyToClipboard(window.location.origin + '/api/v1/packs/canonical/', 'Copied canonical pack API URL for iyou_draw!')">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          <span>Copy for iyou_draw</span>
+        </button>
+
+        <!-- Foundry Link -->
+        <a href="/foundry/" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-medium text-xs sm:text-sm transition flex items-center gap-2">
+          <span>🎨 Open Foundry Sandbox</span>
+        </a>
+
+        <!-- Egress Plugin Demo -->
+        <a href="/plugin-demo/" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-medium text-xs sm:text-sm transition flex items-center gap-2">
+          <span>🔌 Plugin Demo</span>
+        </a>
+
+        <!-- Motion Pause Toggle -->
+        <button type="button"
+                class="baba-motion-toggle-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-medium text-xs sm:text-sm transition flex items-center gap-2"
+                onclick="babaDesk.toggleMotion()">
+          <span>⏸</span>
+          <span>Pause Motion</span>
+        </button>
+
+        <!-- API Endpoint Reference -->
+        <a href="/api/v1/packs/canonical/" target="_blank" class="px-3 py-2 rounded-xl text-xs font-mono text-slate-500 hover:text-blue-500 transition">
+          GET /api/v1/packs/canonical/ ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canonical Default Pack Spotlight -->
+  {% if canonical_pack %}
+  <div class="space-y-4">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">⭐</span>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Sovereign Canonical Default Pack</h2>
+      </div>
+      <span class="text-xs font-mono text-blue-500 dark:text-blue-400">Serving ecosystem clients</span>
+    </div>
+
+    <div class="rounded-2xl bg-gradient-to-br from-blue-50/60 to-white dark:from-slate-900/80 dark:to-slate-900 border-2 border-blue-500/40 p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-blue-100 dark:border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white">{{ canonical_pack.title }}</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-500 text-white font-bold uppercase tracking-wider">Default</span>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
+            {{ canonical_pack.description }}
+          </p>
+          <div class="mt-2 text-xs font-mono text-slate-500 flex items-center gap-3">
+            <span>Slug: <span class="text-blue-600 dark:text-blue-400 font-semibold">{{ canonical_pack.slug }}</span></span>
+            <span>•</span>
+            <span>Owner: {{ canonical_pack.owner_did|truncatechars:24 }}</span>
+            <span>•</span>
+            <span>{{ canonical_pack.items.count }} stickers</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="{% url 'pack_detail' canonical_pack.slug %}" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition shadow-sm">
+            View Pack Details →
+          </a>
+        </div>
+      </div>
+
+      <!-- Sticker Previews Row -->
+      <div class="pt-6">
+        <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">Included Stickers</div>
+        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+          {% for item in canonical_pack.items.all|slice:":14" %}
+          <div class="sticker-card relative p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 flex flex-col items-center justify-between text-center group cursor-pointer hover:scale-105 transition-transform"
+               onclick="window.location.href='{% url 'pack_detail' canonical_pack.slug %}'"
+               title="{{ item.sticker.title }} ({{ item.category_tag }})">
+            {% if item.sticker.is_animated %}
+              <span class="absolute top-1.5 right-1.5 px-1 py-0.5 rounded text-[8px] font-mono font-bold bg-blue-500/90 text-white tracking-wider z-10 shadow-xs">
+                GIF ({{ item.sticker.fps|floatformat:0 }} FPS)
+              </span>
+            {% endif %}
+            <div class="w-14 h-14 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform">
+              {% if item.sticker.fallback_svg_data %}
+                <div class="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">
+                  {{ item.sticker.fallback_svg_data|safe }}
+                </div>
+              {% else %}
+                <img src="{{ item.sticker.blossom_url }}" alt="{{ item.sticker.title }}" class="max-w-full max-h-full object-contain" loading="lazy">
+              {% endif %}
+            </div>
+            <span class="text-[11px] font-medium text-slate-700 dark:text-slate-300 truncate w-full">
+              {{ item.sticker.title }}
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- All Sticker Packs Section -->
+  <div class="space-y-4">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">📦</span>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Curated Sticker Packs</h2>
+      </div>
+      <span class="text-xs font-mono text-slate-400">{{ packs.count }} Packs Registered</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for pack in packs %}
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border {% if pack.is_canonical_default %}border-blue-500 shadow-md ring-1 ring-blue-500/20{% else %}border-slate-200 dark:border-slate-800{% endif %} p-5 flex flex-col justify-between transition hover:shadow-lg">
+        <div>
+          <!-- Card Header -->
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white hover:text-blue-500 transition">
+                <a href="{% url 'pack_detail' pack.slug %}">{{ pack.title }}</a>
+              </h3>
+              <p class="text-xs font-mono text-slate-400">slug: {{ pack.slug }}</p>
+            </div>
+            {% if pack.is_canonical_default %}
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500 text-white font-bold uppercase tracking-wider shrink-0">
+                Canonical
+              </span>
+            {% endif %}
+          </div>
+
+          <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-4">
+            {{ pack.description|default:"Sovereign collection of verified graphic assets." }}
+          </p>
+
+          <!-- Sticker Thumbnails Preview -->
+          <div class="grid grid-cols-4 gap-2 mb-4 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+            {% for item in pack.items.all|slice:":4" %}
+            <div class="w-12 h-12 flex items-center justify-center p-1 rounded-lg bg-white dark:bg-slate-800 shadow-xs border border-slate-200/50 dark:border-slate-700/50">
+              {% if item.sticker.fallback_svg_data %}
+                <div class="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">
+                  {{ item.sticker.fallback_svg_data|safe }}
+                </div>
+              {% else %}
+                <img src="{{ item.sticker.blossom_url }}" alt="" class="max-w-full max-h-full object-contain" loading="lazy">
+              {% endif %}
+            </div>
+            {% empty %}
+            <div class="col-span-4 py-2 text-center text-xs text-slate-400 italic">No stickers in pack</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Card Footer & Actions -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+          <span class="font-mono text-slate-400">{{ pack.items.count }} stickers</span>
+
+          <div class="flex items-center gap-2">
+            <!-- Curator Action: Set as Global Default -->
+            {% if is_curator and not pack.is_canonical_default %}
+            <button type="button"
+                    class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[11px] font-bold transition"
+                    onclick="babaDesk.curateSetDefault('{{ pack.slug }}', this)">
+              ★ Set as Default
+            </button>
+            {% endif %}
+
+            <!-- User Drawer Subscription Toggle -->
+            {% if user.is_authenticated %}
+              {% if pack.id in user_subscriptions %}
+              <button type="button"
+                      class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-medium transition"
+                      onclick="babaDesk.toggleDrawerSubscription('{{ user.username }}', '{{ pack.slug }}', this)">
+                ✓ In Drawer
+              </button>
+              {% else %}
+              <button type="button"
+                      class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition"
+                      onclick="babaDesk.toggleDrawerSubscription('{{ user.username }}', '{{ pack.slug }}', this)">
+                + Add to Drawer
+              </button>
+              {% endif %}
+            {% endif %}
+
+            {% if is_curator or user.username == pack.owner_did %}
+            <a href="{% url 'pack_edit' pack.slug %}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition" title="Edit Pack in Foundry">
+              ✏ Edit
+            </a>
+            {% endif %}
+
+            <a href="{% url 'pack_detail' pack.slug %}" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-600 dark:text-blue-400 font-medium transition">
+              Explore →
+            </a>
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

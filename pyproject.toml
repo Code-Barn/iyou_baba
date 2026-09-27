@@ -1,0 +1,34 @@
+[project]
+name = "iyou-baba"
+version = "0.1.0"
+description = "Sovereign sticker vault, discovery index, curation desk, and headless pack API serving iyou_draw and ecosystem clients."
+readme = "README.md"
+authors = [
+    { name = "dcbyers13", email = "dcbyers13@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.1,<6.0",
+    "django-environ>=0.11.2",
+    "whitenoise[brotli]>=6.8.2",
+    "requests>=2.32.0",
+    "defusedxml>=0.7.1",
+    "pillow>=10.4.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-django>=4.9.0",
+    "ruff>=0.6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "baba.settings"
+python_files = ["test_*.py", "*_test.py"]
+
+[tool.ruff.lint]
+ignore = ["RUF012", "BLE001"]

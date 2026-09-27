@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full antialiased dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}iyou_baba — Sovereign Sticker Vault & Headless Pack API{% endblock %}</title>
+  <meta name="description" content="Sovereign sticker vault, discovery index, curation desk, and headless pack API serving iyou_draw and the Omni-Social Mesh.">
+
+  <!-- Tailwind CSS CDN with custom config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              400: '#60A5FA',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+              900: '#1E3A8A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Konva Canvas Library for Interactive Sticker Scratchpad -->
+  <script src="https://unpkg.com/konva@9.3.18/konva.min.js"></script>
+
+  <!-- baba custom stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/baba.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-full bg-slate-50 text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
+
+  {% include "includes/_ecosystem_bar.html" %}
+  {% include "includes/_standard_header.html" %}
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 flex-1 w-full pb-16">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-950/50 py-6 mt-auto text-xs font-mono text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+        <span class="font-bold text-slate-700 dark:text-slate-300">iyou_baba</span>
+        <span>•</span>
+        <span>baba.iyou.me (port 8016)</span>
+        <span>•</span>
+        <span>Blossom BUD-01 Content-Addressed Vault</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/api/v1/packs/canonical/" class="text-blue-500 hover:underline">/api/v1/packs/canonical/</a>
+        <a href="https://draw.iyou.me" class="hover:text-slate-700 dark:hover:text-slate-300 transition">iyou_draw ↗</a>
+        <a href="https://iyou.me" class="hover:text-slate-700 dark:hover:text-slate-300 transition">idp ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- baba desk and sandbox scripts -->
+  <script src="{% static 'js/desk.js' %}"></script>
+  <script src="{% static 'js/sandbox.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
