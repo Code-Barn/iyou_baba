@@ -19,7 +19,7 @@ from django.db.models import Q
 from django.http import HttpRequest, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_http_methods
 from PIL import Image
 
 from apps.stickers.models import PackItem, Sticker, StickerPack, UserPackSubscription
@@ -75,7 +75,7 @@ def serialize_pack(pack: StickerPack) -> dict[str, Any]:
     }
 
 
-@require_GET
+@require_http_methods(["GET", "HEAD"])
 def canonical_pack_view(request: HttpRequest) -> JsonResponse:
     """
     GET /api/v1/packs/canonical/
@@ -102,7 +102,7 @@ def canonical_pack_view(request: HttpRequest) -> JsonResponse:
     return JsonResponse(data)
 
 
-@require_GET
+@require_http_methods(["GET", "HEAD"])
 def pack_detail_view(request: HttpRequest, slug: str) -> JsonResponse:
     """
     GET /api/v1/packs/<slug>/
@@ -119,7 +119,7 @@ def pack_detail_view(request: HttpRequest, slug: str) -> JsonResponse:
     return JsonResponse(serialize_pack(pack))
 
 
-@require_GET
+@require_http_methods(["GET", "HEAD"])
 def list_packs_view(request: HttpRequest) -> JsonResponse:
     """
     GET /api/v1/packs/
@@ -141,7 +141,7 @@ def list_packs_view(request: HttpRequest) -> JsonResponse:
     return JsonResponse({"packs": data, "count": len(data)})
 
 
-@require_GET
+@require_http_methods(["GET", "HEAD"])
 def user_drawer_view(request: HttpRequest, did: str) -> JsonResponse:
     """
     GET /api/v1/users/<did>/drawer/
@@ -215,7 +215,7 @@ def user_drawer_toggle_view(request: HttpRequest, did: str) -> JsonResponse:
     })
 
 
-@require_GET
+@require_http_methods(["GET", "HEAD"])
 def search_stickers_view(request: HttpRequest) -> JsonResponse:
     """
     GET /api/v1/stickers/search/

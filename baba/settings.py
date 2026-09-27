@@ -28,9 +28,9 @@ env = environ.Env(
 environ.Env.read_env(BASE_DIR / ".env")
 
 # Security settings
-SECRET_KEY = env("SECRET_KEY")
-DEBUG = env("DEBUG")
-ALLOWED_HOSTS = env("ALLOWED_HOSTS")
+SECRET_KEY = env("BABA_SECRET_KEY", default=env("SECRET_KEY"))
+DEBUG = env.bool("BABA_DEBUG", default=env.bool("DEBUG", default=True))
+ALLOWED_HOSTS = env.list("BABA_ALLOWED_HOSTS", default=env.list("ALLOWED_HOSTS", default=["baba.iyou.me", "127.0.0.1", "localhost", "testserver"]))
 
 # Application definition
 INSTALLED_APPS = [
@@ -82,8 +82,10 @@ ASGI_APPLICATION = "baba.asgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
+DATA_DIR = Path("/app/data") if Path("/app/data").exists() else BASE_DIR
+default_db_path = str(DATA_DIR / "db.sqlite3")
 DATABASES = {
-    "default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
+    "default": env.db("DATABASE_URL", default=f"sqlite:///{default_db_path}")
 }
 
 # Password validation
@@ -130,8 +132,8 @@ STORAGES = {
 WHITENOISE_MANIFEST_STRICT = False
 
 # Cookie Namespace Isolation (Architectural Invariant #4)
-SESSION_COOKIE_NAME = "baba_sessionid"
-CSRF_COOKIE_NAME = "baba_csrftoken"
+SESSION_COOKIE_NAME = env("SESSION_COOKIE_NAME", default="baba_sessionid")
+CSRF_COOKIE_NAME = env("CSRF_COOKIE_NAME", default="baba_csrftoken")
 
 # Auth Navigation URLs
 LOGIN_URL = "/oidc/init/"
@@ -141,14 +143,15 @@ LOGOUT_REDIRECT_URL = "/"
 # Sovereign Curators & Jolly Baba Authority Pattern
 BLOSSOM_CDN_URL = env("BLOSSOM_CDN_URL")
 JOLLY_BABA_DID = env("JOLLY_BABA_DID")
-ADMIN_DID = env("ADMIN_DID")
-CURATOR_DIDS = env("CURATOR_DIDS")
+ADMIN_DID = env("ADMIN_DID", default=JOLLY_BABA_DID)
+CURATOR_DIDS = env.list("CURATOR_DIDS", default=[JOLLY_BABA_DID])
 
 # OIDC RP Configuration (Secretless PKCE)
+OIDC_BASE_URL = env("OIDC_BASE_URL", default="https://iyou.me").rstrip("/")
 OIDC_RP_CLIENT_ID = env("OIDC_RP_CLIENT_ID")
-IDP_AUTH_URL = env("IDP_AUTH_URL")
-IDP_TOKEN_URL = env("IDP_TOKEN_URL")
-IDP_USERINFO_URL = env("IDP_USERINFO_URL")
+IDP_AUTH_URL = env("IDP_AUTH_URL", default=f"{OIDC_BASE_URL}/openid/authorize/")
+IDP_TOKEN_URL = env("IDP_TOKEN_URL", default=f"{OIDC_BASE_URL}/openid/token/")
+IDP_USERINFO_URL = env("IDP_USERINFO_URL", default=f"{OIDC_BASE_URL}/openid/userinfo/")
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
