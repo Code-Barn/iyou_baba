@@ -1,26 +1,25 @@
 <!-- Layer 2: iyou_baba App Utility Ribbon -->
-<nav id="app-l2-ribbon" class="border-b border-slate-200/80 dark:border-slate-800/60 bg-white/80 dark:bg-slate-900/50 backdrop-blur-sm sticky top-[64px] z-20">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between text-xs font-mono">
-
+<nav id="app-l2-ribbon" class="border-b border-slate-200 dark:border-gray-800/80 bg-white/80 dark:bg-[#070A10]/70 backdrop-blur-sm sticky top-[64px] z-20 transition-colors duration-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between text-xs font-mono">
     <!-- Left Navigation Deck -->
     <div class="flex items-center gap-1 sm:gap-2">
       <!-- App Scope Tag -->
-      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-500 border border-blue-500/20 mr-1 sm:mr-2">
+      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60 mr-1 sm:mr-2">
         VAULT
       </span>
 
       <a href="{% url 'stickers:index' %}" 
-         class="px-2.5 py-1 rounded-md transition-colors {% if request.resolver_match.url_name == 'index' %}text-white bg-blue-600/20 text-blue-400 font-semibold{% else %}text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50{% endif %}">
+         class="px-2.5 py-1 rounded-md transition-colors {% if request.resolver_match.url_name == 'index' %}bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800/50{% endif %}">
         Catalog
       </a>
 
       <a href="{% url 'stickers:foundry' %}" 
-         class="px-2.5 py-1 rounded-md transition-colors {% if request.resolver_match.url_name == 'foundry' %}text-white bg-blue-600/20 text-blue-400 font-semibold{% else %}text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50{% endif %}">
+         class="px-2.5 py-1 rounded-md transition-colors {% if request.resolver_match.url_name == 'foundry' %}bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800/50{% endif %}">
         Foundry Sandbox
       </a>
 
       <a href="{% url 'stickers:plugin_demo' %}" 
-         class="px-2.5 py-1 rounded-md transition-colors {% if request.resolver_match.url_name == 'plugin_demo' %}text-white bg-blue-600/20 text-blue-400 font-semibold{% else %}text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50{% endif %}">
+         class="px-2.5 py-1 rounded-md transition-colors {% if request.resolver_match.url_name == 'plugin_demo' %}bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800/50{% endif %}">
         Plugin Demo
       </a>
     </div>
@@ -28,7 +27,7 @@
     <!-- Right Egress Utilities -->
     <div class="flex items-center gap-3">
       <a href="{% url 'stickers:api_canonical_pack' %}" target="_blank"
-         class="text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 flex items-center gap-1 transition-colors">
+         class="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 flex items-center gap-1 transition-colors">
         <span>API: Canonical Pack</span>
         <span class="text-[10px]">↗</span>
       </a>

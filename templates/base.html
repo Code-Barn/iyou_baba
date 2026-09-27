@@ -1,29 +1,26 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="dark h-full">
+<html lang="en" class="h-full">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}iyou_baba — Sovereign Sticker Vault{% endblock %}</title>
+  <meta name="description" content="Sovereign sticker vault, discovery index, curation desk, and headless pack API serving iyou_draw and the Omni-Social Mesh.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>">
+  <link rel="alternate icon" href="/static/img/favicon.ico">
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  
+  <!-- Anti-Flicker Zero-Flash Theme Script (§3.5) -->
   <script>
     (function() {
-      const cookieMatch = document.cookie.match(/(?:^|; )baba_theme=([^;]*)/);
-      const theme = cookieMatch ? decodeURIComponent(cookieMatch[1]) : (localStorage.getItem('baba_theme') || 'dark');
-      if (theme === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
+      var t = localStorage.getItem('baba_theme');
+      if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
       }
     })();
   </script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}iyou_baba — Sovereign Sticker Vault & Curation{% endblock %}</title>
-  <meta name="description" content="Sovereign sticker vault, discovery index, curation desk, and headless pack API serving iyou_draw and the Omni-Social Mesh.">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>">
-  <link rel="alternate icon" href="/static/img/favicon.ico">
-
-  <!-- Pre-compiled Static Tailwind Output CSS -->
-  <link rel="stylesheet" href="{% static 'css/output.css' %}">
 
   <!-- Safe Tailwind Initialization -->
   {% include "includes/_tailwind_safe_init.html" %}
@@ -36,28 +33,36 @@
 
   {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-full flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-blue-500 selection:text-white">
-
-
+<body class="flex flex-col min-h-screen bg-slate-50 dark:bg-[#080B11] text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200 selection:bg-blue-500 selection:text-white">
   <!-- Layer 0: Sovereign Top Switcher Bar -->
   {% include "includes/_ecosystem_bar.html" %}
 
-  <!-- Layer 1: Cortex Branded Identity Header -->
+  <!-- Layer 1: Application Brand Header (Light Bar Contract) -->
   {% include "includes/_standard_header.html" %}
 
-  <!-- Layer 2: iyou_baba App Utility Ribbon -->
+  <!-- Layer 2: App Utility Ribbon -->
   {% include "includes/_nav.html" %}
 
   <!-- Main View Surface -->
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Layer 3: Canonical Ecosystem Footer -->
-  {% include "includes/_standard_footer.html" %}
+  <!-- Layer 3: Canonical Mascot Footer (The Polly Pattern) -->
+  {% include "includes/_footer.html" %}
 
-  <!-- Global scripts -->
-  <script src="{% static 'js/theme.js' %}"></script>
+  <!-- Theme Toggle Controller -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var toggleBtn = document.getElementById('theme-toggle');
+      if (!toggleBtn) return;
+      toggleBtn.addEventListener('click', function() {
+        var isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('baba_theme', isDark ? 'dark' : 'light');
+        document.cookie = 'baba_theme=' + (isDark ? 'dark' : 'light') + '; path=/; max-age=31536000; SameSite=Lax';
+      });
+    });
+  </script>
   <script src="{% static 'js/desk.js' %}"></script>
   <script src="{% static 'js/sandbox.js' %}"></script>
   {% block extra_js %}{% endblock %}
