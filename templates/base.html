@@ -51,18 +51,8 @@
   <!-- Layer 3: Canonical Mascot Footer -->
   {% include "includes/_footer.html" %}
 
-  <!-- Theme Toggle Controller -->
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      var toggleBtn = document.getElementById('theme-toggle');
-      if (!toggleBtn) return;
-      toggleBtn.addEventListener('click', function() {
-        var isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('baba_theme', isDark ? 'dark' : 'light');
-        document.cookie = 'baba_theme=' + (isDark ? 'dark' : 'light') + '; path=/; max-age=31536000; SameSite=Lax';
-      });
-    });
-  </script>
+  <!-- Canonical Theme Controller -->
+  <script src="{% static 'js/theme.js' %}"></script>
   <script src="{% static 'js/desk.js' %}"></script>
   <script src="{% static 'js/sandbox.js' %}"></script>
   {% block extra_js %}{% endblock %}

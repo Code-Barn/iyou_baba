@@ -1,45 +1,41 @@
-(function () {
-  var KEY = "baba_theme";
-  var html = document.documentElement;
-  var btn = document.getElementById("theme-toggle");
-  var iconSun = document.getElementById("icon-sun");
-  var iconMoon = document.getElementById("icon-moon");
-
-  function setCookie(name, value, days) {
-    days = days || 365;
-    var expires = new Date(Date.now() + days * 864e5).toUTCString();
-    document.cookie = name + "=" + encodeURIComponent(value) + "; expires=" + expires + "; path=/; SameSite=Lax";
+// Single-source theme controller
+(function() {
+  function getTheme() {
+    return localStorage.getItem('baba_theme') || 
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   }
 
-  function apply(theme) {
-    if (theme === "light" || theme === "auditor") {
-      html.classList.remove("dark");
-      if (iconSun) iconSun.classList.add("hidden");
-      if (iconMoon) iconMoon.classList.remove("hidden");
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
     } else {
-      html.classList.add("dark");
-      if (iconSun) iconSun.classList.remove("hidden");
-      if (iconMoon) iconMoon.classList.add("hidden");
+      document.documentElement.classList.remove('dark');
     }
+    localStorage.setItem('baba_theme', theme);
+    document.cookie = 'baba_theme=' + theme + '; path=/; max-age=31536000; SameSite=Lax';
   }
 
-  var cookieMatch = document.cookie.match(/(?:^|; )baba_theme=([^;]*)/);
-  var saved = cookieMatch ? decodeURIComponent(cookieMatch[1]) : (localStorage.getItem(KEY) || "dark");
-  apply(saved);
+  // Pre-paint sync
+  applyTheme(getTheme());
 
-  if (btn) {
-    btn.addEventListener("click", function () {
-      var isDark = html.classList.contains("dark");
-      var next = isDark ? "light" : "dark";
-      localStorage.setItem(KEY, next);
-      setCookie(KEY, next);
-      apply(next);
+  document.addEventListener('DOMContentLoaded', function() {
+    var toggleBtn = document.getElementById('theme-toggle');
+    if (!toggleBtn) return;
+    
+    // Clean clone to drop any pre-existing duplicate listeners
+    var newBtn = toggleBtn.cloneNode(true);
+    toggleBtn.parentNode.replaceChild(newBtn, toggleBtn);
+
+    newBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      var target = current === 'dark' ? 'light' : 'dark';
+      applyTheme(target);
     });
-  }
 
-  var l2Btn = document.getElementById("l2-toggle-header-btn");
-  if (l2Btn && !document.getElementById("app-l2-ribbon")) {
-    l2Btn.style.display = "none";
-  }
+    var l2Btn = document.getElementById('l2-toggle-header-btn');
+    if (l2Btn && !document.getElementById('app-l2-ribbon')) {
+      l2Btn.style.display = 'none';
+    }
+  });
 })();
-
