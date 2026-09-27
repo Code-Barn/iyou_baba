@@ -31,5 +31,9 @@ package = false
 DJANGO_SETTINGS_MODULE = "baba.settings"
 python_files = ["test_*.py", "*_test.py"]
 
+[tool.ruff]
+exclude = ["docs"]
+
 [tool.ruff.lint]
 ignore = ["RUF012", "BLE001"]
+

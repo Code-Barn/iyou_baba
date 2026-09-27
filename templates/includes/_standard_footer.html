@@ -1,18 +1,32 @@
-<!-- Layer 3: Sovereign Standard Footer -->
-<footer class="border-t border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-950/50 py-6 mt-auto text-xs font-mono text-slate-500">
+<!-- Layer 3: Canonical Ecosystem Standard Footer -->
+<footer class="border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md mt-auto py-6 text-xs text-slate-500 dark:text-slate-400">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-    <div class="flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-      <span class="font-bold text-slate-700 dark:text-slate-300">iyou_baba</span>
+    <div class="flex items-center gap-3">
+      <span class="font-bold text-slate-800 dark:text-slate-200 tracking-tight">
+        iyou<span class="text-blue-500 font-extrabold">_baba</span>
+      </span>
       <span>•</span>
-      <span>baba.iyou.me (port 8016)</span>
+      <span>Sovereign Sticker Vault & Curation</span>
       <span>•</span>
-      <span>Blossom BUD-01 Content-Addressed Vault</span>
+      <span>&copy; Byers Brands, LLC</span>
     </div>
-    <div class="flex items-center gap-4">
-      <a href="{% url 'stickers:api_canonical_pack' %}" class="text-blue-500 hover:underline">/api/v1/packs/canonical/</a>
-      <a href="https://draw.iyou.me" class="hover:text-slate-700 dark:hover:text-slate-300 transition">iyou_draw ↗</a>
-      <a href="https://iyou.me" class="hover:text-slate-700 dark:hover:text-slate-300 transition">idp ↗</a>
+
+    <div class="flex items-center gap-4 flex-wrap justify-center font-mono text-[11px]">
+      <a href="https://iyou.me" target="_blank" class="hover:text-blue-500 transition">IDP Root</a>
+      <a href="https://wun.iyou.me" target="_blank" class="hover:text-blue-500 transition">Wun Social</a>
+      <a href="https://draw.iyou.me" target="_blank" class="hover:text-blue-500 transition">Draw Studio</a>
+      <a href="https://cdn.iyou.me" target="_blank" class="hover:text-blue-500 transition flex items-center gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Blossom BUD-01
+      </a>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/60">
+        Port 8016
+      </span>
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+        v0.1.0
+      </span>
     </div>
   </div>
 </footer>

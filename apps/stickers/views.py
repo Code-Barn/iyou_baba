@@ -11,6 +11,22 @@ from django.shortcuts import get_object_or_404, redirect, render
 from apps.stickers.models import Sticker, StickerPack, UserPackSubscription
 
 
+def _is_curator(user) -> bool:
+    """Helper to check if user has sovereign curator privileges."""
+    if not user.is_authenticated:
+        return False
+    jolly_did = getattr(settings, "JOLLY_BABA_DID", "")
+    raw_curators = getattr(settings, "CURATOR_DIDS", [])
+    curators = [d.strip() for d in raw_curators.split(",")] if isinstance(raw_curators, str) else list(raw_curators)
+    return (
+        user.is_superuser
+        or user.is_staff
+        or user.username == jolly_did
+        or user.username in curators
+        or user.has_perm("stickers.can_curate_canonical")
+    )
+
+
 def index(request: HttpRequest) -> HttpResponse:
     """
     Main landing page: Visual showcase of sticker packs, search & category filters,
@@ -43,8 +59,10 @@ def index(request: HttpRequest) -> HttpResponse:
         "packs": packs,
         "total_stickers": total_stickers,
         "user_subscriptions": user_subscriptions,
+        "is_curator": _is_curator(user),
     }
     return render(request, "stickers/index.html", context)
+
 
 
 def pack_detail(request: HttpRequest, slug: str) -> HttpResponse:
@@ -72,6 +90,7 @@ def pack_detail(request: HttpRequest, slug: str) -> HttpResponse:
         "items": items,
         "categories": categories,
         "is_subscribed": is_subscribed,
+        "is_curator": _is_curator(request.user),
     }
     return render(request, "stickers/pack_detail.html", context)
 
@@ -108,18 +127,8 @@ def pack_edit(request: HttpRequest, slug: str) -> HttpResponse:
     if not user.is_authenticated:
         return HttpResponseForbidden("Authentication required to access Pack Foundry.")
 
-    jolly_did = getattr(settings, "JOLLY_BABA_DID", "")
-    raw_curators = getattr(settings, "CURATOR_DIDS", [])
-    curators = [d.strip() for d in raw_curators.split(",")] if isinstance(raw_curators, str) else list(raw_curators)
-
     is_owner = (user.username == pack.owner_did)
-    is_curator = (
-        user.is_superuser
-        or user.is_staff
-        or user.username == jolly_did
-        or user.username in curators
-        or user.has_perm("stickers.can_curate_canonical")
-    )
+    is_curator = _is_curator(user)
 
     if not (is_owner or is_curator):
         return HttpResponseForbidden("Forbidden: Only pack owners or curators can edit this pack.")
@@ -140,8 +149,10 @@ def pack_edit(request: HttpRequest, slug: str) -> HttpResponse:
         "pack": pack,
         "items": items,
         "is_owner": is_owner,
+        "is_curator": is_curator,
     }
     return render(request, "stickers/pack_edit.html", context)
+
 
 
 def plugin_demo(request: HttpRequest) -> HttpResponse:

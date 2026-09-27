@@ -1,10 +1,21 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="h-full antialiased dark">
+<html lang="en" class="h-full">
 <head>
+  <script>
+    (function() {
+      const cookieMatch = document.cookie.match(/(?:^|; )baba_theme=([^;]*)/);
+      const theme = cookieMatch ? decodeURIComponent(cookieMatch[1]) : (localStorage.getItem('baba_theme') || 'dark');
+      if (theme === 'dark' || theme === 'stealth') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}iyou_baba — Sovereign Sticker Vault & Headless Pack API{% endblock %}</title>
+  <title>{% block title %}iyou_baba — Sovereign Sticker Vault & Curation{% endblock %}</title>
   <meta name="description" content="Sovereign sticker vault, discovery index, curation desk, and headless pack API serving iyou_draw and the Omni-Social Mesh.">
 
   <!-- Favicon -->
@@ -17,35 +28,38 @@
   <!-- Safe Tailwind Initialization -->
   {% include "includes/_tailwind_safe_init.html" %}
 
+  <!-- baba custom stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/baba.css' %}">
+
   <!-- Konva Canvas Library for Interactive Sticker Scratchpad -->
   <script src="https://unpkg.com/konva@9.3.18/konva.min.js"></script>
 
-  <!-- baba custom stylesheet -->
-  <link rel="stylesheet" href="{% static 'css/baba.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-full bg-slate-50 text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
+<body class="min-h-full flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-500 selection:text-white">
 
-  <!-- Layer 0: Sovereign Ecosystem Bar -->
+  <!-- Layer 0: Sovereign Top Switcher Bar -->
   {% include "includes/_ecosystem_bar.html" %}
 
-  <!-- Layer 1: Sovereign Canonical Identity Header -->
+  <!-- Layer 1: Cortex Branded Identity Header -->
   {% include "includes/_standard_header.html" %}
 
   <!-- Layer 2: iyou_baba App Utility Ribbon -->
   {% include "includes/_nav.html" %}
 
   <!-- Main View Surface -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full pb-16">
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Layer 3: Sovereign Standard Footer -->
+  <!-- Layer 3: Canonical Ecosystem Footer -->
   {% include "includes/_standard_footer.html" %}
 
-  <!-- baba desk and sandbox scripts -->
+  <!-- Global scripts -->
+  <script src="{% static 'js/theme.js' %}"></script>
   <script src="{% static 'js/desk.js' %}"></script>
   <script src="{% static 'js/sandbox.js' %}"></script>
+  {% block extra_js %}{% endblock %}
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>
