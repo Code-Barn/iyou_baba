@@ -294,9 +294,131 @@ FOUNDATIONAL_STICKERS = [
     },
 ]
 
+LEGACY_STICKERS = [
+    {
+        "title": "Hex Core",
+        "category": "legacy",
+        "width": 180,
+        "height": 180,
+        "svg": """<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <polygon points="90,7 167,49 167,131 90,173 13,131 13,49" fill="#0b0f19"/>
+  <polygon points="90,7 167,49 167,131 90,173 13,131 13,49" fill="none" stroke="#22d3ee" stroke-width="5"/>
+  <polygon points="90,34 149,64 149,116 90,146 31,116 31,64" fill="none" stroke="#22d3ee" stroke-width="1.5" opacity="0.55"/>
+  <circle cx="90" cy="90" r="27" fill="#22d3ee"/>
+  <circle cx="90" cy="90" r="10" fill="#eaf6ff"/>
+  <path d="M31 64 L61 74 M149 64 L119 74 M31 116 L61 106 M149 116 L119 106" stroke="#22d3ee" stroke-width="2" opacity="0.8"/>
+  <path d="M90 34 L90 51 M90 129 L90 146 M64 59 L74 70 M116 59 L106 70" stroke="#22d3ee" stroke-width="2" opacity="0.4"/>
+</svg>
+""",
+    },
+    {
+        "title": "Caution",
+        "category": "legacy",
+        "width": 220,
+        "height": 70,
+        "svg": """<svg xmlns="http://www.w3.org/2000/svg" width="220" height="70" viewBox="0 0 220 70">
+  <rect width="220" height="70" fill="#14100b" rx="8"/>
+  <defs>
+    <pattern id="stripep" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="20" height="20" fill="#1a130a"/>
+      <rect width="8" height="20" fill="#f5b400"/>
+    </pattern>
+  </defs>
+  <rect width="220" height="70" fill="url(#stripep)" opacity="0.9" rx="8"/>
+  <rect x="15" y="14" width="190" height="42" fill="#0d0d0d" rx="4"/>
+  <rect x="15" y="14" width="190" height="42" fill="none" stroke="#f5b400" stroke-width="2" rx="4"/>
+  <text x="110" y="44" font-family="Arial Black, Impact, sans-serif" font-size="22" font-weight="900" fill="#f5b400" text-anchor="middle" letter-spacing="3">CAUTION</text>
+  <text x="112" y="45" font-family="Arial Black, Impact, sans-serif" font-size="22" font-weight="900" fill="#ff4d4d" text-anchor="middle" letter-spacing="3" opacity="0.6">CAUTION</text>
+</svg>
+""",
+    },
+    {
+        "title": "Signal Lost",
+        "category": "legacy",
+        "width": 180,
+        "height": 180,
+        "svg": """<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <rect width="180" height="180" fill="#0b0f19" rx="10"/>
+  <rect width="180" height="180" fill="none" stroke="#7c5cff" stroke-width="4" rx="10"/>
+  <g fill="#7c5cff" opacity="0.7">
+    <rect x="10" y="18" width="160" height="4"/>
+    <rect x="10" y="30" width="108" height="4"/>
+    <rect x="60" y="42" width="110" height="4"/>
+    <rect x="20" y="54" width="135" height="4"/>
+    <rect x="80" y="66" width="90" height="4"/>
+    <rect x="10" y="78" width="70" height="4"/>
+    <rect x="36" y="90" width="134" height="4"/>
+    <rect x="10" y="102" width="100" height="4"/>
+    <rect x="110" y="114" width="60" height="4"/>
+    <rect x="20" y="126" width="125" height="4"/>
+    <rect x="10" y="138" width="55" height="4"/>
+    <rect x="80" y="150" width="90" height="4"/>
+  </g>
+  <rect x="20" y="72" width="140" height="36" fill="#0b0f19" rx="4"/>
+  <text x="90" y="97" font-family="Arial Black, Impact, sans-serif" font-size="18" font-weight="900" fill="#7c5cff" text-anchor="middle" letter-spacing="2">SIGNAL LOST</text>
+  <text x="92" y="99" font-family="Arial Black, Impact, sans-serif" font-size="18" font-weight="900" fill="#ff4d4d" text-anchor="middle" letter-spacing="2" opacity="0.6">SIGNAL LOST</text>
+</svg>
+""",
+    },
+    {
+        "title": "Star Sparkle",
+        "category": "legacy",
+        "width": 160,
+        "height": 160,
+        "svg": """<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="sparkleGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#fdf4ff"/>
+      <stop offset="70%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#c026d3"/>
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+  <path d="M80 0 Q80 80 0 80 Q80 80 80 160 Q80 80 160 80 Q80 80 80 0 Z" fill="url(#sparkleGrad)" filter="url(#glow)"/>
+  <circle cx="80" cy="80" r="14" fill="#ffffff"/>
+  <circle cx="128" cy="32" r="7" fill="#f472b6"/>
+  <circle cx="32" cy="128" r="5" fill="#38bdf8"/>
+</svg>
+""",
+    },
+    {
+        "title": "Pixel Heart",
+        "category": "legacy",
+        "width": 160,
+        "height": 160,
+        "svg": """<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <path fill="#e11d48" d="M3 2h2v1H3zm6 0h2v1H9zM2 3h1v1H2zm4 0h2v1H6zm4 0h1v1h-1zM1 4h1v3H1zm5 0h1v1H6zm2 0h1v1H8zm5 0h1v3h-1zM1 7h1v1H1zm13 0h1v1h-1zM2 8h1v1H2zm11 0h1v1h-1zM3 9h1v1H3zm9 0h1v1h-1zM4 10h1v1H4zm7 0h1v1h-1zM5 11h1v1H5zm5 0h1v1h-1zM6 12h1v1H6zm3 0h1v1H9zM7 13h2v1H7z"/>
+  <path fill="#f43f5e" d="M3 3h3v1H3zm6 0h3v1H9zM2 4h11v3H2zm1 3h9v1H3zm1 1h7v1H4zm1 1h5v1H5zm1 1h3v1H6zm1 1h1v1H7z"/>
+  <rect x="3" y="4" width="2" height="2" fill="#fda4af"/>
+</svg>
+""",
+    },
+    {
+        "title": "Neon Bolt",
+        "category": "legacy",
+        "width": 140,
+        "height": 200,
+        "svg": """<svg xmlns="http://www.w3.org/2000/svg" width="140" height="200" viewBox="0 0 140 200">
+  <defs>
+    <filter id="boltGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+  <polygon points="85,8 24,104 70,104 48,192 120,84 76,84" fill="#facc15" stroke="#fef08a" stroke-width="4" stroke-linejoin="round" filter="url(#boltGlow)"/>
+  <polygon points="82,20 38,96 72,96 58,162 108,84 76,84" fill="#ffffff" opacity="0.65"/>
+</svg>
+""",
+    },
+]
+
 
 class Command(BaseCommand):
-    help = "Seed the database with 12+ foundational CC0 SVG stickers and the canonical Jolly Baba Essentials pack."
+    help = "Seed the database with 20 foundational CC0 and legacy stickers and the canonical Jolly Baba Essentials pack."
 
     def handle(self, *args, **options):
         curator_did = getattr(
@@ -388,6 +510,39 @@ class Command(BaseCommand):
                 action = "Created" if created else "Updated"
                 self.stdout.write(f"  [{action}] {sticker.title} ({sha256_hash[:8]} - animated {frames_cnt}f @ {calculated_fps}fps)")
 
+            # Seed Legacy iyou_draw SVG Stickers
+            self.stdout.write(self.style.NOTICE("Seeding legacy iyou_draw SVG stickers..."))
+            for entry in LEGACY_STICKERS:
+                svg_data = entry["svg"]
+                svg_bytes = svg_data.encode("utf-8")
+                sha256_hash = hashlib.sha256(svg_bytes).hexdigest()
+                blossom_url = f"{cdn_base}/{sha256_hash}.svg"
+
+                sticker, created = Sticker.objects.get_or_create(
+                    sha256=sha256_hash,
+                    defaults={
+                        "creator_did": curator_did,
+                        "title": entry["title"],
+                        "blossom_url": blossom_url,
+                        "fallback_svg_data": svg_data,
+                        "mime_type": "image/svg+xml",
+                        "width": entry.get("width", 128),
+                        "height": entry.get("height", 128),
+                        "is_animated": False,
+                        "frame_count": 1,
+                    },
+                )
+                if not created:
+                    sticker.fallback_svg_data = svg_data
+                    sticker.title = entry["title"]
+                    sticker.is_animated = False
+                    sticker.frame_count = 1
+                    sticker.save(update_fields=["fallback_svg_data", "title", "is_animated", "frame_count"])
+
+                created_stickers.append((sticker, entry["category"]))
+                action = "Created" if created else "Updated"
+                self.stdout.write(f"  [{action}] {sticker.title} ({sha256_hash[:8]})")
+
             # Create or update canonical default pack
             pack, _ = StickerPack.objects.get_or_create(
                 slug="jolly-essentials",
@@ -419,6 +574,9 @@ class Command(BaseCommand):
                     item.order = idx
                     item.category_tag = category
                     item.save(update_fields=["order", "category_tag"])
+
+            # Clean up any stale pack items not in created_stickers
+            pack.items.exclude(sticker__in=[s for s, _ in created_stickers]).delete()
 
         self.stdout.write(
             self.style.SUCCESS(
