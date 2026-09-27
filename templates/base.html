@@ -34,21 +34,21 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body class="flex flex-col min-h-screen bg-slate-50 dark:bg-[#080B11] text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200 selection:bg-blue-500 selection:text-white">
-  <!-- Layer 0: Sovereign Top Switcher Bar -->
+  <!-- Layer 0: Ecosystem Bar (fixed top) -->
   {% include "includes/_ecosystem_bar.html" %}
 
-  <!-- Layer 1: Application Brand Header (Light Bar Contract) -->
+  <!-- Layer 1: Standard Brand Header (sticky relative to document) -->
   {% include "includes/_standard_header.html" %}
 
-  <!-- Layer 2: App Utility Ribbon -->
+  <!-- Layer 2: Anchored App Sub-Nav -->
   {% include "includes/_nav.html" %}
 
-  <!-- Main View Surface -->
+  <!-- Main Viewport Surface -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Layer 3: Canonical Mascot Footer (The Polly Pattern) -->
+  <!-- Layer 3: Canonical Mascot Footer -->
   {% include "includes/_footer.html" %}
 
   <!-- Theme Toggle Controller -->
