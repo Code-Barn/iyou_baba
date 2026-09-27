@@ -36,4 +36,10 @@
       apply(next);
     });
   }
+
+  var l2Btn = document.getElementById("l2-toggle-header-btn");
+  if (l2Btn && !document.getElementById("app-l2-ribbon")) {
+    l2Btn.style.display = "none";
+  }
 })();
+

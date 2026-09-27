@@ -1,32 +1,40 @@
-<!-- Layer 3: Canonical Ecosystem Standard Footer -->
-<footer class="border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md mt-auto py-6 text-xs text-slate-500 dark:text-slate-400">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
-      <span class="font-bold text-slate-800 dark:text-slate-200 tracking-tight">
-        iyou<span class="text-blue-500 font-extrabold">_baba</span>
-      </span>
+<!-- Layer 3: Canonical Ecosystem Footer (The Polly Pattern) -->
+<footer class="mt-auto border-t border-slate-200 dark:border-slate-800/80 bg-white/50 dark:bg-slate-950/80 backdrop-blur-sm py-10 transition-colors duration-200 text-xs">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center space-y-6">
+    
+    <!-- Brand & Mission Statement -->
+    <div class="space-y-1.5 max-w-md">
+      <div class="flex items-center justify-center gap-1.5 font-bold tracking-tight text-base sm:text-lg">
+        <span class="text-slate-400 dark:text-slate-500">iyou</span><span class="text-blue-500 font-bold tracking-tight">_baba</span>
+        <span class="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 ml-1">
+          v0.1.0 Sovereign Vault
+        </span>
+      </div>
+      <p class="text-xs font-mono text-slate-500 dark:text-slate-400">
+        Sovereign sticker vault, discovery index, curation desk, and headless pack API.
+      </p>
+    </div>
+
+    <!-- Navigation & Ecosystem Links -->
+    <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-xs text-slate-500 dark:text-slate-400">
+      <a href="https://iyou.me" target="_blank" class="hover:text-blue-500 transition">IDP Root ↗</a>
+      <a href="https://wun.iyou.me" target="_blank" class="hover:text-blue-500 transition">Wun Social ↗</a>
+      <a href="https://draw.iyou.me" target="_blank" class="hover:text-blue-500 transition">Draw Studio ↗</a>
+      <a href="{% url 'stickers:api_canonical_pack' %}" target="_blank" class="hover:text-blue-500 transition">Canonical Pack API ↗</a>
+      <a href="https://cdn.iyou.me" target="_blank" class="hover:text-blue-500 transition flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span>Blossom BUD-01</span>
+      </a>
+    </div>
+
+    <!-- Telemetry & Protocol Strip -->
+    <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-400 dark:text-slate-500 border-t border-slate-200/60 dark:border-slate-800/60 pt-4 w-full max-w-xl">
+      <span>Vault Node: <span class="text-slate-600 dark:text-slate-400 font-semibold">baba.iyou.me (Port 8016)</span></span>
       <span>•</span>
-      <span>Sovereign Sticker Vault & Curation</span>
+      <span>Storage: <span class="text-slate-600 dark:text-slate-400 font-semibold">Content-Addressed (SHA-256)</span></span>
       <span>•</span>
       <span>&copy; Byers Brands, LLC</span>
     </div>
 
-    <div class="flex items-center gap-4 flex-wrap justify-center font-mono text-[11px]">
-      <a href="https://iyou.me" target="_blank" class="hover:text-blue-500 transition">IDP Root</a>
-      <a href="https://wun.iyou.me" target="_blank" class="hover:text-blue-500 transition">Wun Social</a>
-      <a href="https://draw.iyou.me" target="_blank" class="hover:text-blue-500 transition">Draw Studio</a>
-      <a href="https://cdn.iyou.me" target="_blank" class="hover:text-blue-500 transition flex items-center gap-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Blossom BUD-01
-      </a>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/60">
-        Port 8016
-      </span>
-      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-        v0.1.0
-      </span>
-    </div>
   </div>
 </footer>

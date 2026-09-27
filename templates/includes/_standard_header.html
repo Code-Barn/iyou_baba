@@ -27,15 +27,13 @@
 
     <!-- Left: Brand Lockup & Sibling Domain Badge / Geographic Scope Capsule -->
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-      <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity shrink-0 group focus:outline-none" title="iyou_baba">
-        <img
-          src="{% static 'img/logo_square_sm.png' %}"
-          onerror="this.onerror=null;this.src='{% static 'img/logo_square.png' %}';"
-          alt="baba"
-          class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150"
-        />
-        <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-blue-600 dark:text-blue-400 font-extrabold">_baba</span></span>
+      <a href="/" class="flex items-center gap-2 text-xl sm:text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity shrink-0 group focus:outline-none" title="iyou_baba">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-500 font-extrabold group-hover:scale-105 transition-transform duration-150">
+          <span>🏷️</span>
+        </div>
+        <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-blue-500 font-bold">_baba</span></span>
       </a>
+
 
       {% if user.is_authenticated or request.user.is_authenticated %}
         <!-- Geo-Scope Capsule (Authenticated Session) -->

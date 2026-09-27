@@ -3,6 +3,7 @@
 // Prevent script execution crashes if runtime tailwind variables are unresolved
 if (typeof tailwind !== 'undefined') {
     tailwind.config = { 
+        darkMode: 'class',
         theme: { 
             extend: { 
                 colors: { 
@@ -16,6 +17,7 @@ if (typeof tailwind !== 'undefined') {
 </script>
 <style>
     :root {
-        --color-accent: #2563eb;
+        --color-accent: #3B82F6;
     }
 </style>
+
