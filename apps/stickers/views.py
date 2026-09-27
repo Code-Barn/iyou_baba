@@ -133,7 +133,7 @@ def pack_edit(request: HttpRequest, slug: str) -> HttpResponse:
         pack.description = description
         pack.is_public = is_public
         pack.save(update_fields=["title", "description", "is_public"])
-        return redirect("pack_edit", slug=pack.slug)
+        return redirect("stickers:pack_edit", slug=pack.slug)
 
     items = pack.items.all().select_related("sticker").order_by("order", "id")
     context = {

@@ -127,7 +127,7 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <a href="{% url 'pack_detail' canonical_pack.slug %}" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition shadow-sm">
+          <a href="{% url 'stickers:pack_detail' canonical_pack.slug %}" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition shadow-sm">
             View Pack Details →
           </a>
         </div>
@@ -139,7 +139,7 @@
         <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
           {% for item in canonical_pack.items.all|slice:":14" %}
           <div class="sticker-card relative p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 flex flex-col items-center justify-between text-center group cursor-pointer hover:scale-105 transition-transform"
-               onclick="window.location.href='{% url 'pack_detail' canonical_pack.slug %}'"
+               onclick="window.location.href='{% url 'stickers:pack_detail' canonical_pack.slug %}'"
                title="{{ item.sticker.title }} ({{ item.category_tag }})">
             {% if item.sticker.is_animated %}
               <span class="absolute top-1.5 right-1.5 px-1 py-0.5 rounded text-[8px] font-mono font-bold bg-blue-500/90 text-white tracking-wider z-10 shadow-xs">
@@ -184,7 +184,7 @@
           <div class="flex items-start justify-between gap-2 mb-2">
             <div>
               <h3 class="text-lg font-bold text-slate-900 dark:text-white hover:text-blue-500 transition">
-                <a href="{% url 'pack_detail' pack.slug %}">{{ pack.title }}</a>
+                <a href="{% url 'stickers:pack_detail' pack.slug %}">{{ pack.title }}</a>
               </h3>
               <p class="text-xs font-mono text-slate-400">slug: {{ pack.slug }}</p>
             </div>
@@ -249,12 +249,12 @@
             {% endif %}
 
             {% if is_curator or user.username == pack.owner_did %}
-            <a href="{% url 'pack_edit' pack.slug %}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition" title="Edit Pack in Foundry">
+            <a href="{% url 'stickers:pack_edit' pack.slug %}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition" title="Edit Pack in Foundry">
               ✏ Edit
             </a>
             {% endif %}
 
-            <a href="{% url 'pack_detail' pack.slug %}" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-600 dark:text-blue-400 font-medium transition">
+            <a href="{% url 'stickers:pack_detail' pack.slug %}" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-600 dark:text-blue-400 font-medium transition">
               Explore →
             </a>
           </div>

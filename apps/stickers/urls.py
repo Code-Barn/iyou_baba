@@ -2,6 +2,8 @@ from django.urls import path
 
 from apps.stickers import api_views, views
 
+app_name = "stickers"
+
 urlpatterns = [
     # UI Pages
     path("", views.index, name="index"),

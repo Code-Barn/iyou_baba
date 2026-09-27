@@ -102,12 +102,19 @@
 
   // Enclave Health Probe (http://127.0.0.1:9001/)
   (function probeDesktopEnclave() {
+    // Browsers block insecure http:// fetches from https:// origins
+    if (window.location.protocol === 'https:') {
+      return; // Desktop enclave probe over plain HTTP is skipped on public HTTPS
+    }
     const dot = document.getElementById('enclave-health-dot');
     const label = document.getElementById('enclave-health-label');
     if (!dot || !label) return;
 
-    fetch('http://127.0.0.1:9001/health', { method: 'GET', mode: 'no-cors' })
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 300);
+    fetch('http://127.0.0.1:9001/health', { method: 'GET', mode: 'no-cors', signal: controller.signal })
       .then(() => {
+        clearTimeout(timeoutId);
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
         label.textContent = 'Enclave Live';
         label.classList.add('text-emerald-400');

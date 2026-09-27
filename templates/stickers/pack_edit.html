@@ -11,7 +11,7 @@
     <div class="flex items-center gap-2 text-xs font-mono text-slate-500">
       <a href="/" class="hover:text-blue-500 transition">Packs</a>
       <span>/</span>
-      <a href="{% url 'pack_detail' pack.slug %}" class="hover:text-blue-500 transition">{{ pack.slug }}</a>
+      <a href="{% url 'stickers:pack_detail' pack.slug %}" class="hover:text-blue-500 transition">{{ pack.slug }}</a>
       <span>/</span>
       <span class="text-slate-800 dark:text-slate-200 font-medium">Foundry Edit</span>
     </div>
@@ -78,7 +78,7 @@
         </p>
       </div>
 
-      <a href="{% url 'pack_detail' pack.slug %}" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+      <a href="{% url 'stickers:pack_detail' pack.slug %}" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition">
         ← Back to Detail
       </a>
     </div>

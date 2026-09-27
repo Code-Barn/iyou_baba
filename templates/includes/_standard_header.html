@@ -1,8 +1,8 @@
 {% load static %}
-<header class="fixed top-0 left-0 right-0 z-40 border-b backdrop-blur-md transition-colors duration-200 bg-white/85 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/85 dark:border-slate-800 dark:text-gray-100">
+<header class="relative z-30 border-b backdrop-blur-md transition-colors duration-200 bg-white/85 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/85 dark:border-slate-800 dark:text-gray-100">
   <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
 
-    <!-- Left: Brand Lockup & Navigation -->
+    <!-- Left: Brand Lockup -->
     <div class="flex items-center gap-6">
       <a href="/" class="flex items-center gap-2 text-xl font-bold tracking-tight hover:opacity-90 transition-opacity shrink-0 group focus:outline-none" title="iyou_baba">
         <!-- Logo Emblem -->
@@ -13,23 +13,6 @@
           <span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-blue-500 font-extrabold">_baba</span>
         </span>
       </a>
-
-      <!-- Navigation links -->
-      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-400">
-        <a href="/" class="px-3 py-1.5 rounded-lg hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          Catalog
-        </a>
-        <a href="/foundry/" class="px-3 py-1.5 rounded-lg hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
-          <span>Foundry</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-300 font-mono">Sandbox</span>
-        </a>
-        <a href="/plugin-demo/" class="px-3 py-1.5 rounded-lg hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          Plugin Demo
-        </a>
-        <a href="/api/v1/packs/canonical/" target="_blank" class="px-3 py-1.5 rounded-lg hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-xs font-mono">
-          API: Canonical Pack ↗
-        </a>
-      </nav>
     </div>
 
     <!-- Right: Identity & Utility Controls -->
