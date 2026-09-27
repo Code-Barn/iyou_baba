@@ -46,12 +46,13 @@ def oidc_init(request: HttpRequest) -> HttpResponse:
     request.session["oidc_login_next"] = request.GET.get("next", settings.LOGIN_REDIRECT_URL)
     request.session.modified = True
 
-    callback_url = request.build_absolute_uri(reverse("oidc_callback"))
+    callback_name = getattr(settings, "OIDC_AUTHENTICATION_CALLBACK_URL", "oidc_callback")
+    callback_url = request.build_absolute_uri(reverse(callback_name))
 
     params = {
         "client_id": settings.OIDC_RP_CLIENT_ID,
         "response_type": "code",
-        "scope": "openid profile email",
+        "scope": getattr(settings, "OIDC_RP_SCOPES", "openid profile email"),
         "redirect_uri": callback_url,
         "state": state,
         "code_challenge": code_challenge,
@@ -86,7 +87,8 @@ def oidc_callback(request: HttpRequest) -> HttpResponse:
         return redirect(settings.LOGIN_REDIRECT_URL)
 
     code_verifier = request.session.pop("pkce_code_verifier", None)
-    callback_url = request.build_absolute_uri(reverse("oidc_callback"))
+    callback_name = getattr(settings, "OIDC_AUTHENTICATION_CALLBACK_URL", "oidc_callback")
+    callback_url = request.build_absolute_uri(reverse(callback_name))
 
     # Exchange code for tokens via PKCE without client_secret
     token_payload = {

@@ -88,3 +88,32 @@ class TestSovereignAuthAndElevation:
         re_authed = authenticate(None, sub="did:key:z6Mkescalateduser0001")
         assert re_authed.is_staff is True
         assert re_authed.is_superuser is True
+
+    def test_oidc_init_url_and_proxy_ssl_header(self, client):
+        """
+        Verify that oidc_init constructs the redirect URL with:
+        - client_id == 'iyou-baba-satellite-client'
+        - redirect_uri uses https scheme when behind reverse proxy with X-Forwarded-Proto: https
+        - scope == 'openid profile email'
+        - trailing slash on callback url
+        """
+        from urllib.parse import parse_qs, urlparse
+
+        assert settings.SECURE_PROXY_SSL_HEADER == ("HTTP_X_FORWARDED_PROTO", "https")
+        assert settings.OIDC_RP_CLIENT_ID == "iyou-baba-satellite-client"
+
+        response = client.get(
+            "/oidc/init/",
+            HTTP_HOST="baba.iyou.me",
+            HTTP_X_FORWARDED_PROTO="https",
+        )
+        assert response.status_code == 302
+        parsed_url = urlparse(response.url)
+        params = parse_qs(parsed_url.query)
+
+        assert params["client_id"] == ["iyou-baba-satellite-client"]
+        assert params["scope"] == ["openid profile email"]
+        assert params["redirect_uri"] == ["https://baba.iyou.me/oidc/callback/"]
+        assert "code_challenge" in params
+        assert "state" in params
+

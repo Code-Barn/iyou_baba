@@ -18,7 +18,8 @@ env = environ.Env(
     JOLLY_BABA_DID=(str, "did:key:z6Mkjollybabacanonicalcuratorrootkey0001"),
     ADMIN_DID=(str, "did:key:z6Mkjollybabacanonicalcuratorrootkey0001"),
     CURATOR_DIDS=(list, ["did:key:z6Mkjollybabacanonicalcuratorrootkey0001"]),
-    OIDC_RP_CLIENT_ID=(str, "baba"),
+    OIDC_RP_CLIENT_ID=(str, "iyou-baba-satellite-client"),
+    OIDC_RP_SCOPES=(str, "openid profile email"),
     IDP_AUTH_URL=(str, "https://iyou.me/openid/authorize/"),
     IDP_TOKEN_URL=(str, "https://iyou.me/openid/token/"),
     IDP_USERINFO_URL=(str, "https://iyou.me/openid/userinfo/"),
@@ -146,9 +147,15 @@ JOLLY_BABA_DID = env("JOLLY_BABA_DID")
 ADMIN_DID = env("ADMIN_DID", default=JOLLY_BABA_DID)
 CURATOR_DIDS = env.list("CURATOR_DIDS", default=[JOLLY_BABA_DID])
 
+# Required in ALL satellites behind reverse proxy (Rule 1)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
+
 # OIDC RP Configuration (Secretless PKCE)
 OIDC_BASE_URL = env("OIDC_BASE_URL", default="https://iyou.me").rstrip("/")
-OIDC_RP_CLIENT_ID = env("OIDC_RP_CLIENT_ID")
+OIDC_RP_CLIENT_ID = env("OIDC_RP_CLIENT_ID", default="iyou-baba-satellite-client")
+OIDC_RP_SCOPES = env("OIDC_RP_SCOPES", default="openid profile email")
+OIDC_AUTHENTICATION_CALLBACK_URL = "oidc_authentication_callback"
 IDP_AUTH_URL = env("IDP_AUTH_URL", default=f"{OIDC_BASE_URL}/openid/authorize/")
 IDP_TOKEN_URL = env("IDP_TOKEN_URL", default=f"{OIDC_BASE_URL}/openid/token/")
 IDP_USERINFO_URL = env("IDP_USERINFO_URL", default=f"{OIDC_BASE_URL}/openid/userinfo/")
