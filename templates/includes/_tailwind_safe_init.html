@@ -3,21 +3,11 @@
 // Prevent script execution crashes if runtime tailwind variables are unresolved
 if (typeof tailwind !== 'undefined') {
     tailwind.config = { 
-        darkMode: 'class',
         theme: { 
             extend: { 
                 colors: { 
-                    'accent': 'var(--color-accent, #3B82F6)',
-                    brand: {
-                      50: '#EFF6FF',
-                      100: '#DBEAFE',
-                      400: '#60A5FA',
-                      500: '#3B82F6',
-                      600: '#2563EB',
-                      700: '#1D4ED8',
-                      800: '#1E40AF',
-                      900: '#1E3A8A',
-                    }
+                    // App accent color for dynamic theming
+                    'accent': 'var(--color-accent)'
                 } 
             } 
         } 
@@ -26,6 +16,6 @@ if (typeof tailwind !== 'undefined') {
 </script>
 <style>
     :root {
-        --color-accent: #3B82F6;
+        --color-accent: #2563eb;
     }
 </style>
