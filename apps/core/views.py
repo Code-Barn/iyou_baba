@@ -149,3 +149,13 @@ def oidc_logout(request: HttpRequest) -> HttpResponse:
     """
     logout(request)
     return redirect(getattr(settings, "LOGOUT_REDIRECT_URL", "/"))
+
+
+def dashboard_redirect(request: HttpRequest) -> HttpResponseRedirect:
+    """
+    Omni-Social compatibility route for Layer 1 {% url 'dashboard' %}.
+    Redirects the user to the sovereign profile and settings editor on iyou_wun.
+    """
+    wun_url = getattr(settings, "WUN_BASE_URL", "https://wun.iyou.me")
+    return HttpResponseRedirect(f"{wun_url.rstrip('/')}/dashboard")
+
