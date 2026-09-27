@@ -24,6 +24,7 @@ urlpatterns = [
     path("api/v1/users/<str:did>/drawer/toggle/", api_views.user_drawer_toggle_view, name="api_user_drawer_toggle"),
 
     # UI Pages & Workbenches
+    path("packs/new/", views.pack_create, name="pack_create"),
     path("packs/<slug:slug>/edit/", views.pack_edit, name="pack_edit"),
     path("pack/<slug:slug>/edit/", views.pack_edit, name="pack_edit_alias"),
     path("plugin-demo/", views.plugin_demo, name="plugin_demo"),

@@ -21,6 +21,13 @@
          class="px-2.5 py-1 rounded-md transition-colors {% if request.resolver_match.url_name == 'plugin_demo' %}bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-bold{% else %}text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/50{% endif %}">
         Plugin Demo
       </a>
+
+      {% if user.is_authenticated or request.user.is_authenticated %}
+        <a href="{% url 'stickers:pack_create' %}" 
+           class="px-2.5 py-1 rounded-md transition-colors {% if request.resolver_match.url_name == 'pack_create' %}bg-blue-600 text-white font-bold{% else %}bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 font-medium{% endif %}">
+          + Forge Pack
+        </a>
+      {% endif %}
     </div>
 
     <!-- Right Egress Utilities -->

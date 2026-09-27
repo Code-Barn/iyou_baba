@@ -5,9 +5,12 @@ Frontend views for iyou_baba sticker index, pack details, and foundry sandbox.
 from __future__ import annotations
 
 from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
+from apps.stickers.forms import StickerPackForm
 from apps.stickers.models import Sticker, StickerPack, UserPackSubscription
 
 
@@ -63,6 +66,26 @@ def index(request: HttpRequest) -> HttpResponse:
     }
     return render(request, "stickers/index.html", context)
 
+
+@login_required
+def pack_create(request: HttpRequest) -> HttpResponse:
+    """
+    Allow authenticated sovereign users to forge a new StickerPack.
+    Upon creation, redirect directly to pack_edit for multi-file upload.
+    """
+    if request.method == "POST":
+        form = StickerPackForm(request.POST)
+        if form.is_valid():
+            pack = form.save(commit=False)
+            pack.owner_did = request.user.username  # DID string anchored to auth
+            pack.is_canonical_default = False       # Only elevated curators can toggle canonical
+            pack.save()
+            messages.success(request, f"Sticker pack '{pack.title}' forged successfully! Add your stickers below.")
+            return redirect("stickers:pack_edit", slug=pack.slug)
+    else:
+        form = StickerPackForm()
+
+    return render(request, "stickers/pack_create.html", {"form": form})
 
 
 def pack_detail(request: HttpRequest, slug: str) -> HttpResponse:
