@@ -6,9 +6,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}iyou_baba — Sovereign Sticker Vault{% endblock %}</title>
   <meta name="description" content="Sovereign sticker vault, discovery index, curation desk, and headless pack API serving iyou_draw and the Omni-Social Mesh.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>">
-  <link rel="alternate icon" href="/static/img/favicon.ico">
   <link rel="stylesheet" href="{% static 'css/output.css' %}">
+
+  <!-- Favicon & Touch Icons (§9.2) -->
+  <link rel="icon" type="image/png" href="{% static 'img/logo_square.png' %}">
+  <link rel="icon" type="image/png" sizes="64x64" href="{% static 'img/logo_square_sm.png' %}">
+  <link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/logo_square.png' %}">
+  <link rel="apple-touch-icon" sizes="64x64" href="{% static 'img/logo_square_sm.png' %}">
+
+  <!-- PWA Configuration (§9.2) -->
+  <meta name="theme-color" content="#2563EB">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="iyou_baba">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
   
   <!-- Anti-Flicker Zero-Flash Theme Script (§3.5) -->
   <script>
@@ -57,5 +69,15 @@
   <script src="{% static 'js/sandbox.js' %}"></script>
   {% block extra_js %}{% endblock %}
   {% block extra_scripts %}{% endblock %}
+
+  <!-- Offline Service Worker Registration (§9.3) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register("{% static 'js/sw.js' %}")
+          .catch((err) => console.debug('SW registration skipped:', err));
+      });
+    }
+  </script>
 </body>
 </html>
