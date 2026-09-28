@@ -1,0 +1,17 @@
+{% if request.user.is_authenticated %}
+  <button type="button"
+          class="drawer-toggle-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium transition-all flex items-center gap-1.5 {% if pack.id in subscribed_pack_ids %}bg-emerald-50 text-emerald-700 border border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60{% else %}bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-700{% endif %}"
+          data-pack-id="{{ pack.id }}"
+          data-slug="{{ pack.slug }}"
+          data-subscribed="{% if pack.id in subscribed_pack_ids %}true{% else %}false{% endif %}"
+          data-toggle-url="{% url 'stickers:api_drawer_toggle' did=request.user.username %}">
+    <span class="drawer-icon">{% if pack.id in subscribed_pack_ids %}✓{% else %}+{% endif %}</span>
+    <span class="drawer-label">{% if pack.id in subscribed_pack_ids %}In Drawer{% else %}Add to Drawer{% endif %}</span>
+  </button>
+{% else %}
+  <a href="{% url 'oidc_authentication_init' %}"
+     class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-700 transition flex items-center gap-1.5"
+     title="Authenticate to add to your personal drawer">
+    <span>+ Add to Drawer</span>
+  </a>
+{% endif %}

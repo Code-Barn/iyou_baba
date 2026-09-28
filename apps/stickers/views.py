@@ -42,36 +42,98 @@ def _is_curator(user) -> bool:
 
 def index(request: HttpRequest) -> HttpResponse:
     """
-    Main landing page: Visual showcase of sticker packs, search & category filters,
-    canonical banner, and quick-drawer activation.
+    Three-tier discovery catalog:
+    1. Spotlight Canonical Pack (is_canonical_default=True)
+    2. Official Curated Volumes (with category-tag filtering)
+    3. Community Packs & Personal Vault
     """
-    canonical_pack = (
+    user_did = request.user.username if request.user.is_authenticated else None
+
+    # Resolve curator DIDs
+    jolly_did = getattr(settings, "JOLLY_BABA_DID", "")
+    raw_curators = getattr(settings, "CURATOR_DIDS", [])
+    curator_list = [d.strip() for d in raw_curators.split(",")] if isinstance(raw_curators, str) else list(raw_curators)
+    known_roots = ["did:key:z6Mkjollybabacurator2026", "did:key:z6Mkjollybabacanonicalcuratorrootkey0001"]
+    curator_dids = list(set(([jolly_did] if jolly_did else []) + curator_list + known_roots))
+    curator_dids = [d for d in curator_dids if d]
+
+    # Tier 1: Canonical Spotlight Pack
+    spotlight_pack = (
         StickerPack.objects.filter(is_canonical_default=True)
         .prefetch_related("items__sticker")
         .first()
     )
+
+    # Tier 2: Official Volumes (Public packs owned by curators, excluding canonical spotlight)
+    official_volumes = list(
+        StickerPack.objects.filter(
+            is_public=True,
+            owner_did__in=curator_dids
+        ).exclude(is_canonical_default=True)
+        .prefetch_related("items__sticker")
+        .order_by("-created_at")
+    )
+
+    # Community Verified Packs (Public packs owned by regular users)
+    community_packs = list(
+        StickerPack.objects.filter(
+            is_public=True
+        ).exclude(owner_did__in=curator_dids)
+        .exclude(is_canonical_default=True)
+        .prefetch_related("items__sticker")
+        .order_by("-created_at")
+    )
+
+    # Backward-compatibility list for all public packs
     packs = (
         StickerPack.objects.filter(is_public=True)
         .prefetch_related("items__sticker")
         .order_by("-is_canonical_default", "-created_at")
     )
-    total_stickers = Sticker.objects.count()
 
+    # Tier 3: Authenticated Vault & Subscriptions
+    my_vault_packs = []
+    my_subscribed_packs = []
     subscribed_pack_ids = set()
-    if request.user.is_authenticated:
-        user_did = request.user.username
+
+    if user_did:
+        my_vault_packs = list(
+            StickerPack.objects.filter(owner_did=user_did)
+            .prefetch_related("items__sticker")
+            .order_by("-updated_at")
+        )
         subscribed_pack_ids = set(
             UserPackSubscription.objects.filter(
                 subscriber_did=user_did
             ).values_list("pack_id", flat=True)
         )
+        my_subscribed_packs = list(
+            StickerPack.objects.filter(id__in=subscribed_pack_ids)
+            .exclude(owner_did=user_did)
+            .prefetch_related("items__sticker")
+            .order_by("-created_at")
+        )
+
+    # Extract distinct category tags across official volumes
+    category_tags = set()
+    for volume in official_volumes:
+        tags = PackItem.objects.filter(pack=volume).values_list("category_tag", flat=True).distinct()
+        category_tags.update(t for t in tags if t)
+
+    total_stickers = Sticker.objects.count()
 
     context = {
-        "canonical_pack": canonical_pack,
+        "spotlight_pack": spotlight_pack,
+        "canonical_pack": spotlight_pack,
+        "official_volumes": official_volumes,
+        "community_packs": community_packs,
         "packs": packs,
-        "total_stickers": total_stickers,
+        "my_vault_packs": my_vault_packs,
+        "my_subscribed_packs": my_subscribed_packs,
         "subscribed_pack_ids": subscribed_pack_ids,
         "user_subscriptions": subscribed_pack_ids,
+        "category_tags": sorted(category_tags),
+        "total_stickers": total_stickers,
         "is_curator": _is_curator(request.user),
     }
     return render(request, "stickers/index.html", context)
