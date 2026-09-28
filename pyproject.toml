@@ -28,8 +28,10 @@ dev = [
 package = false
 
 [tool.pytest.ini_options]
+pythonpath = [".", "apps"]
 DJANGO_SETTINGS_MODULE = "baba.settings"
-python_files = ["test_*.py", "*_test.py"]
+python_files = ["tests.py", "test_*.py"]
+addopts = "-v --tb=short"
 
 [tool.ruff]
 exclude = ["docs"]

@@ -122,6 +122,11 @@ class PackItem(models.Model):
     def __str__(self) -> str:
         return f"{self.pack.slug} -> {self.sticker.title} (#{self.order})"
 
+    @property
+    def display_order(self) -> int:
+        """Alias for order field to align with ecosystem sequencing terminology."""
+        return self.order
+
 
 class UserPackSubscription(models.Model):
     """
@@ -150,3 +155,13 @@ class UserPackSubscription(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_did} -> {self.pack.slug} (active={self.is_active_in_drawer})"
+
+    @property
+    def subscriber_did(self) -> str:
+        """Alias for user_did to align with subscriber identity terminology."""
+        return self.user_did
+
+    @property
+    def subscribed_at(self):
+        """Alias for created_at representing the timestamp of pack subscription."""
+        return self.created_at

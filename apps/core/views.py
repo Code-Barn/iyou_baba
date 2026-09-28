@@ -13,7 +13,7 @@ from urllib.parse import urlencode
 import requests
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
@@ -160,4 +160,15 @@ def dashboard_redirect(request: HttpRequest) -> HttpResponseRedirect:
     """
     wun_url = getattr(settings, "WUN_BASE_URL", "https://wun.iyou.me")
     return HttpResponseRedirect(f"{wun_url.rstrip('/')}/dashboard")
+
+
+def health_check(request: HttpRequest) -> JsonResponse:
+    """Lightweight unauthenticated probe for K3s liveness and readiness."""
+    return JsonResponse({
+        "status": "ok",
+        "app": "baba",
+        "service": "iyou_baba",
+        "version": "1.0",
+    })
+
 
