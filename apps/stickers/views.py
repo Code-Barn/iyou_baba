@@ -322,11 +322,17 @@ def pack_edit(request: HttpRequest, slug: str) -> HttpResponse:
         title = request.POST.get("title", "").strip()
         description = request.POST.get("description", "").strip()
         is_public = request.POST.get("is_public") == "on"
+        if is_public and not is_curator and not pack.is_public:
+            is_public = False
+            messages.warning(
+                request,
+                "This pack is available via direct permalink. Global catalog discovery requires curator verification.",
+            )
         if title:
             pack.title = title
         pack.description = description
         pack.is_public = is_public
-        pack.save(update_fields=["title", "description", "is_public"])
+        pack.save(update_fields=["title", "description", "is_public", "updated_at"])
         return redirect("stickers:pack_edit", slug=pack.slug)
 
     items = pack.items.all().select_related("sticker").order_by("order", "id")
@@ -360,17 +366,35 @@ def pack_visibility_toggle(request: HttpRequest, slug: str) -> HttpResponse:
     Toggle visibility of a pack between private draft (is_public=False)
     and public catalog listing (is_public=True).
     Restricted to pack owner (request.user.username) or elevated curators.
+    Curators can publish globally (is_public=True).
+    Non-curator owners can unpublish (is_public=False) or share via unlisted direct permalink.
     """
     pack = get_object_or_404(StickerPack, slug=slug)
 
-    if pack.owner_did != request.user.username and not _is_curator(request.user):
+    is_owner = (pack.owner_did == request.user.username)
+    is_curator = _is_curator(request.user)
+
+    if not (is_owner or is_curator):
         raise Http404("Sticker pack not found or access denied.")
 
-    pack.is_public = not pack.is_public
-    pack.save(update_fields=["is_public", "updated_at"])
-
-    status_str = "published to the public catalog" if pack.is_public else "moved to your private drafts"
-    messages.success(request, f"Pack '{pack.title}' has been {status_str}.")
+    if not pack.is_public:
+        # Attempting to publish
+        if not is_curator:
+            pack.is_public = False
+            pack.save(update_fields=["is_public", "updated_at"])
+            messages.warning(
+                request,
+                "This pack is available via direct permalink. Global catalog discovery requires curator verification.",
+            )
+        else:
+            pack.is_public = True
+            pack.save(update_fields=["is_public", "updated_at"])
+            messages.success(request, f"Pack '{pack.title}' has been published to the public catalog.")
+    else:
+        # Currently public: allow owner or curator to unpublish back to private
+        pack.is_public = False
+        pack.save(update_fields=["is_public", "updated_at"])
+        messages.success(request, f"Pack '{pack.title}' has been moved to your private drafts.")
 
     # Redirect back to referring page (edit desk or detail view)
     next_url = request.POST.get("next") or request.META.get("HTTP_REFERER")

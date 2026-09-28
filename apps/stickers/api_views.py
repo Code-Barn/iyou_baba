@@ -468,6 +468,9 @@ def sticker_upload_view(request: HttpRequest) -> JsonResponse:
         try:
             sanitized_svg = sanitize_svg(raw_bytes)
             fallback_svg_data = sanitized_svg
+            cleaned_bytes = sanitized_svg.encode("utf-8")
+            sha256_hash = hashlib.sha256(cleaned_bytes).hexdigest()
+            raw_bytes = cleaned_bytes
         except Exception as exc:
             logger.warning(f"SVG parsing/sanitization failed: {exc}")
             return JsonResponse({"error": f"Invalid or malformed SVG: {exc!s}"}, status=400)

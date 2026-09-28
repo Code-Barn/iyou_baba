@@ -34,11 +34,23 @@
               ⭐ Canonical Default
             </span>
           {% endif %}
-          {% if not pack.is_public %}
+          {% if pack.is_public %}
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Public in Catalog
+            </span>
+          {% else %}
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               Private Draft
             </span>
+            <button type="button"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition"
+                    onclick="babaDesk.copyToClipboard(window.location.href, 'Copied unlisted direct share link!')"
+                    title="Copy direct share permalink">
+              <span>🔗</span>
+              <span>Unlisted / Direct Link</span>
+            </button>
           {% endif %}
         </div>
 
@@ -141,14 +153,25 @@
               </button>
             </form>
           {% else %}
-            <form method="post" action="{% url 'stickers:pack_visibility_toggle' slug=pack.slug %}" class="inline">
-              {% csrf_token %}
-              <input type="hidden" name="next" value="{% url 'stickers:pack_detail' pack.slug %}">
-              <button type="submit" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5">
-                <span>🚀</span>
-                <span>Publish to Catalog</span>
-              </button>
-            </form>
+            {% if is_curator %}
+              <form method="post" action="{% url 'stickers:pack_visibility_toggle' slug=pack.slug %}" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'stickers:pack_detail' pack.slug %}">
+                <button type="submit" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5">
+                  <span>🚀</span>
+                  <span>Publish to Catalog</span>
+                </button>
+              </form>
+            {% else %}
+              <form method="post" action="{% url 'stickers:pack_visibility_toggle' slug=pack.slug %}" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'stickers:pack_detail' pack.slug %}">
+                <button type="submit" class="px-3.5 py-2 rounded-lg text-xs font-mono font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm transition flex items-center gap-1.5" title="Request verification to feature this pack in the global public catalog">
+                  <span>🛡️</span>
+                  <span>Request Catalog Verification</span>
+                </button>
+              </form>
+            {% endif %}
           {% endif %}
         {% endif %}
 

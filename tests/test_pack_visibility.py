@@ -53,7 +53,7 @@ class TestPackVisibilityAndDrawerEgress:
         """
         client = Client()
         owner_did = "did:key:z6Mktoggleowner0001"
-        owner = User.objects.create_user(username=owner_did)
+        owner = User.objects.create_user(username=owner_did, is_staff=True)
         client.force_login(owner)
 
         pack = StickerPack.objects.create(
