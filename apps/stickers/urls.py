@@ -21,7 +21,7 @@ urlpatterns = [
     path("api/v1/packs/<slug:slug>/curate_default/", api_views.curate_default_pack_view, name="api_curate_default_pack"),
     path("api/v1/packs/<slug:slug>/remove-sticker/", api_views.remove_pack_sticker_view, name="api_remove_pack_sticker"),
     path("api/v1/users/<str:did>/drawer/", api_views.user_drawer_view, name="api_user_drawer"),
-    path("api/v1/users/<str:did>/drawer/toggle/", api_views.user_drawer_toggle_view, name="api_user_drawer_toggle"),
+    path("api/v1/users/<str:did>/drawer/toggle/", views.api_drawer_toggle, name="api_drawer_toggle"),
 
     # UI Pages & Workbenches
     path("packs/new/", views.pack_create, name="pack_create"),

@@ -71,13 +71,22 @@
           <span>API JSON</span>
         </button>
 
-        <!-- In Drawer Subscription Toggle -->
-        {% if user.is_authenticated %}
-        <button type="button"
-                class="px-3.5 py-2 rounded-lg {% if is_subscribed %}bg-blue-600 text-white{% else %}bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700{% endif %} text-xs font-medium transition"
-                onclick="babaDesk.toggleDrawerSubscription('{{ user.username }}', '{{ pack.slug }}', this)">
-          {% if is_subscribed %}✓ In Drawer{% else %}+ Add to Drawer{% endif %}
-        </button>
+        <!-- Drawer Subscription CTA -->
+        {% if request.user.is_authenticated %}
+          <button type="button"
+                  class="drawer-toggle-btn px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all shadow-sm flex items-center gap-1.5 {% if is_subscribed %}bg-emerald-50 text-emerald-700 border border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60{% else %}bg-blue-600 hover:bg-blue-700 text-white border border-blue-500{% endif %}"
+                  data-pack-id="{{ pack.id }}"
+                  data-slug="{{ pack.slug }}"
+                  data-subscribed="{% if is_subscribed %}true{% else %}false{% endif %}"
+                  data-toggle-url="{% url 'stickers:api_drawer_toggle' did=request.user.username %}">
+            <span class="drawer-icon">{% if is_subscribed %}✓{% else %}📥{% endif %}</span>
+            <span class="drawer-label">{% if is_subscribed %}Subscribed in Drawer{% else %}Subscribe to Drawer{% endif %}</span>
+          </button>
+        {% else %}
+          <a href="{% url 'oidc_authentication_init' %}"
+             class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-sm transition flex items-center gap-1.5">
+            <span>📥 Subscribe to Drawer</span>
+          </a>
         {% endif %}
 
         <!-- Curator Action: Set as Global Default -->

@@ -4,11 +4,14 @@ Frontend views for iyou_baba sticker index, pack details, and foundry sandbox.
 
 from __future__ import annotations
 
+import json
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
+from django.http import HttpRequest, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from apps.stickers.forms import StickerPackForm
 from apps.stickers.models import Sticker, StickerPack, UserPackSubscription
@@ -47,13 +50,12 @@ def index(request: HttpRequest) -> HttpResponse:
     )
     total_stickers = Sticker.objects.count()
 
-    user = request.user
-    user_subscriptions = set()
-    if user.is_authenticated:
-        user_subscriptions = set(
+    subscribed_pack_ids = set()
+    if request.user.is_authenticated:
+        user_did = request.user.username
+        subscribed_pack_ids = set(
             UserPackSubscription.objects.filter(
-                user_did=user.username,
-                is_active_in_drawer=True,
+                subscriber_did=user_did
             ).values_list("pack_id", flat=True)
         )
 
@@ -61,8 +63,9 @@ def index(request: HttpRequest) -> HttpResponse:
         "canonical_pack": canonical_pack,
         "packs": packs,
         "total_stickers": total_stickers,
-        "user_subscriptions": user_subscriptions,
-        "is_curator": _is_curator(user),
+        "subscribed_pack_ids": subscribed_pack_ids,
+        "user_subscriptions": subscribed_pack_ids,
+        "is_curator": _is_curator(request.user),
     }
     return render(request, "stickers/index.html", context)
 
@@ -103,9 +106,8 @@ def pack_detail(request: HttpRequest, slug: str) -> HttpResponse:
     is_subscribed = False
     if request.user.is_authenticated:
         is_subscribed = UserPackSubscription.objects.filter(
-            user_did=request.user.username,
+            subscriber_did=request.user.username,
             pack=pack,
-            is_active_in_drawer=True,
         ).exists()
 
     context = {
@@ -116,6 +118,58 @@ def pack_detail(request: HttpRequest, slug: str) -> HttpResponse:
         "is_curator": _is_curator(request.user),
     }
     return render(request, "stickers/pack_detail.html", context)
+
+
+@require_POST
+def api_drawer_toggle(request: HttpRequest, did: str) -> JsonResponse:
+    """
+    Toggle subscription for a pack in a user's personal drawer.
+    Accepts JSON body: {"pack_id": <int/uuid>} or {"slug": "<str>"}
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Authentication required"}, status=401)
+
+    if request.user.username != did:
+        return JsonResponse({"error": "Forbidden: DID mismatch"}, status=403)
+
+    try:
+        data = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+    pack_id = data.get("pack_id")
+    slug = data.get("slug") or data.get("pack_slug")
+
+    if pack_id:
+        try:
+            pack = get_object_or_404(StickerPack, id=pack_id)
+        except Exception:
+            if slug:
+                pack = get_object_or_404(StickerPack, slug=slug)
+            else:
+                raise
+    elif slug:
+        pack = get_object_or_404(StickerPack, slug=slug)
+    else:
+        return JsonResponse({"error": "pack_id or slug required"}, status=400)
+
+    sub = UserPackSubscription.objects.filter(subscriber_did=did, pack=pack).first()
+    if sub:
+        sub.delete()
+        subscribed = False
+    else:
+        UserPackSubscription.objects.create(subscriber_did=did, pack=pack)
+        subscribed = True
+
+    total_subscribers = UserPackSubscription.objects.filter(pack=pack).count()
+
+    return JsonResponse({
+        "success": True,
+        "subscribed": subscribed,
+        "pack_id": pack.id,
+        "pack_slug": pack.slug,
+        "total_subscribers": total_subscribers,
+    })
 
 
 def foundry(request: HttpRequest) -> HttpResponse:

@@ -128,6 +128,18 @@ class PackItem(models.Model):
         return self.order
 
 
+class UserPackSubscriptionQuerySet(models.QuerySet):
+    def filter(self, *args, **kwargs):
+        if "subscriber_did" in kwargs:
+            kwargs["user_did"] = kwargs.pop("subscriber_did")
+        return super().filter(*args, **kwargs)
+
+    def create(self, **kwargs):
+        if "subscriber_did" in kwargs and "user_did" not in kwargs:
+            kwargs["user_did"] = kwargs.pop("subscriber_did")
+        return super().create(**kwargs)
+
+
 class UserPackSubscription(models.Model):
     """
     User drawer subscription tracking which packs are active in a sovereign user's drawer.
@@ -141,6 +153,13 @@ class UserPackSubscription(models.Model):
     )
     is_active_in_drawer = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = UserPackSubscriptionQuerySet.as_manager()
+
+    def __init__(self, *args, **kwargs):
+        if "subscriber_did" in kwargs and "user_did" not in kwargs:
+            kwargs["user_did"] = kwargs.pop("subscriber_did")
+        super().__init__(*args, **kwargs)
 
     class Meta:
         ordering = ["-created_at"]

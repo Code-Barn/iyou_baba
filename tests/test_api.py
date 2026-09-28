@@ -87,6 +87,8 @@ class TestApiIntegrationContract:
     def test_user_drawer_and_toggle_api(self):
         client = Client()
         user_did = "did:key:z6Mktestuser0001"
+        user = User.objects.create_user(username=user_did)
+        client.force_login(user)
 
         # Initially, if no subscriptions, returns canonical default pack
         resp_drawer = client.get(f"/api/v1/users/{user_did}/drawer/")
