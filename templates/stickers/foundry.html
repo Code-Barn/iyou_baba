@@ -49,9 +49,60 @@
       <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
         
         <!-- Canvas Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800 text-xs">
+          <!-- Toolbar Pack Selector -->
+          <div class="flex items-center gap-3">
+            <label for="foundry-pack-select" class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
+              Active Pack:
+            </label>
+            <select id="foundry-pack-select"
+                    class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-mono text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              {% if canonical_pack %}
+                <optgroup label="Canonical Spotlight">
+                  <option value="{{ canonical_pack.slug }}" {% if initial_pack and initial_pack.id == canonical_pack.id %}selected{% endif %}>
+                    ⭐ {{ canonical_pack.title }}
+                  </option>
+                </optgroup>
+              {% endif %}
+
+              {% if owned_packs %}
+                <optgroup label="My Vault">
+                  {% for p in owned_packs %}
+                    <option value="{{ p.slug }}" {% if initial_pack and initial_pack.id == p.id %}selected{% endif %}>
+                      📦 {{ p.title }}{% if not p.is_public %} (Private Draft){% endif %}
+                    </option>
+                  {% endfor %}
+                </optgroup>
+              {% endif %}
+
+              {% if subscribed_packs %}
+                <optgroup label="My Subscribed Drawer">
+                  {% for p in subscribed_packs %}
+                    <option value="{{ p.slug }}" {% if initial_pack and initial_pack.id == p.id %}selected{% endif %}>
+                      📥 {{ p.title }}
+                    </option>
+                  {% endfor %}
+                </optgroup>
+              {% endif %}
+
+              {% if public_packs %}
+                <optgroup label="Public Registry">
+                  {% for p in public_packs %}
+                    <option value="{{ p.slug }}" {% if initial_pack and initial_pack.id == p.id %}selected{% endif %}>
+                      🌐 {{ p.title }}
+                    </option>
+                  {% endfor %}
+                </optgroup>
+              {% endif %}
+            </select>
+
+            <span id="pack-loading-indicator" class="hidden text-xs font-mono text-blue-500 animate-pulse">
+              Loading pack...
+            </span>
+          </div>
+
           <div class="flex items-center gap-1.5">
-            <span class="font-mono text-[11px] text-slate-400 mr-1">Controls:</span>
+            <span class="font-mono text-[11px] text-slate-400 mr-1 hidden sm:inline">Controls:</span>
 
             <button type="button"
                     id="sandbox-btn-rotate"
@@ -79,9 +130,7 @@
                     title="Send sticker to back">
               ▼ Backward
             </button>
-          </div>
 
-          <div>
             <button type="button"
                     id="sandbox-btn-delete"
                     class="px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs transition opacity-50 cursor-not-allowed"
@@ -102,6 +151,18 @@
         <div class="mt-3 flex items-center justify-between text-[11px] font-mono text-slate-400">
           <span>Tip: Click any sticker in the palette to place it on the canvas. Drag, scale with handles, or rotate.</span>
           <span class="text-blue-500">Konva 9.3</span>
+        </div>
+
+        <!-- Dynamic Palette Dock -->
+        <div id="foundry-palette-dock" class="p-3 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5 overflow-y-auto max-h-56 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 mt-3 -mx-4 -mb-4 rounded-b-3xl">
+          <!-- Populated by server initially, then re-rendered via sandbox.js on pack change -->
+          {% for sticker in initial_stickers %}
+            {% include "stickers/includes/_foundry_sticker_item.html" with sticker=sticker %}
+          {% empty %}
+            <p class="col-span-full text-center py-6 text-xs font-mono text-slate-400">
+              No stickers found in this pack.
+            </p>
+          {% endfor %}
         </div>
       </div>
     </div>
@@ -144,8 +205,10 @@
             <p class="text-[10px] text-slate-400 mt-1">SVGs are automatically parsed with <code class="font-mono">defusedxml</code> to strip executable scripts.</p>
           </div>
 
-          {% if canonical_pack %}
-          <input type="hidden" name="pack_slug" value="{{ canonical_pack.slug }}">
+          {% if initial_pack %}
+          <input type="hidden" name="pack_slug" id="upload-pack-slug" value="{{ initial_pack.slug }}">
+          {% elif canonical_pack %}
+          <input type="hidden" name="pack_slug" id="upload-pack-slug" value="{{ canonical_pack.slug }}">
           {% endif %}
 
           <button type="submit"
@@ -156,36 +219,18 @@
         </form>
       </div>
 
-      <!-- Sticker Palette -->
+      <!-- Foundry Sandbox Guide -->
       <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Sticker Palette</h3>
-          <span class="text-xs font-mono text-slate-400">Click to place</span>
-        </div>
-
-        <div class="grid grid-cols-4 gap-2.5 max-h-[360px] overflow-y-auto p-1">
-          {% for st in recent_stickers %}
-          <div class="palette-item relative p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 hover:scale-105 transition"
-               onclick="placeStickerFromPalette('{{ st.sha256 }}', '{{ st.title|escapejs }}', '{{ st.blossom_url }}', {{ st.is_animated|yesno:'true,false' }}, '{{ st.mime_type }}')"
-               title="Add {{ st.title }} to sandbox">
-            {% if st.is_animated %}
-              <span class="absolute top-1 right-1 text-[8px] font-mono px-1 rounded bg-blue-500/90 text-white font-bold tracking-wider">GIF</span>
-            {% endif %}
-            <div class="w-12 h-12 flex items-center justify-center mb-1">
-              {% if st.fallback_svg_data %}
-                <div class="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full" id="svg-cache-{{ st.sha256 }}">
-                  {{ st.fallback_svg_data|safe }}
-                </div>
-              {% else %}
-                <img src="{{ st.blossom_url }}" alt="{{ st.title }}" class="max-w-full max-h-full object-contain">
-              {% endif %}
-            </div>
-            <span class="text-[9px] font-medium text-slate-600 dark:text-slate-300 truncate w-full text-center">
-              {{ st.title }}
-            </span>
-          </div>
-          {% endfor %}
-        </div>
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+          <span>🧪 Sandbox Guide</span>
+        </h3>
+        <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-2 list-disc list-inside font-mono">
+          <li>Select any pack from the dropdown to hot-swap the palette dock.</li>
+          <li>Click or drag any sticker to spawn onto the canvas stage.</li>
+          <li>Select a placed sticker to rotate, change layer order, or scale.</li>
+          <li>Animated GIFs render frame-accurately via <span class="text-blue-500">omggif</span>.</li>
+          <li>Export composite canvas as high-res PNG for satellite use.</li>
+        </ul>
       </div>
 
     </div>

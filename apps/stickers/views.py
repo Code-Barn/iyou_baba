@@ -232,19 +232,69 @@ def api_drawer_toggle(request: HttpRequest, did: str) -> JsonResponse:
 
 def foundry(request: HttpRequest) -> HttpResponse:
     """
-    The Sticker Foundry: Interactive Konva-powered scratchpad to test sticker drag,
-    scale, and rotate, plus quick multi-format upload workbench.
+    Interactive Konva-based testing stage for stickers, scale/rotation transforms,
+    and omggif animation scrubbing.
     """
-    canonical_pack = (
-        StickerPack.objects.filter(is_canonical_default=True)
-        .prefetch_related("items__sticker")
-        .first()
+    user_did = request.user.username if request.user.is_authenticated else None
+
+    # 1. Fetch accessible packs
+    canonical_pack = StickerPack.objects.filter(is_canonical_default=True).first()
+
+    owned_packs = []
+    subscribed_packs = []
+    if user_did:
+        owned_packs = list(StickerPack.objects.filter(owner_did=user_did))
+        sub_pack_ids = UserPackSubscription.objects.filter(
+            subscriber_did=user_did
+        ).values_list("pack_id", flat=True)
+        subscribed_packs = list(
+            StickerPack.objects.filter(id__in=sub_pack_ids).exclude(owner_did=user_did)
+        )
+
+    public_packs = list(
+        StickerPack.objects.filter(is_public=True)
+        .exclude(is_canonical_default=True)
+        .exclude(owner_did=user_did if user_did else "")
     )
-    recent_stickers = Sticker.objects.all().order_by("-created_at")[:24]
+
+    # 2. Resolve requested or default pack
+    selected_slug = request.GET.get("pack")
+    initial_pack = None
+    if selected_slug:
+        initial_pack = StickerPack.objects.filter(slug=selected_slug).first()
+        # Verify access if private
+        if (
+            initial_pack
+            and not initial_pack.is_public
+            and initial_pack.owner_did != user_did
+            and not _is_curator(request.user)
+        ):
+            initial_pack = None
+
+    if not initial_pack:
+        initial_pack = (
+            canonical_pack
+            or (owned_packs[0] if owned_packs else None)
+            or (public_packs[0] if public_packs else None)
+        )
+
+    # 3. Pre-load initial pack stickers
+    initial_stickers = []
+    if initial_pack:
+        items = (
+            PackItem.objects.filter(pack=initial_pack)
+            .select_related("sticker")
+            .order_by("order")
+        )
+        initial_stickers = [item.sticker for item in items]
 
     context = {
         "canonical_pack": canonical_pack,
-        "recent_stickers": recent_stickers,
+        "owned_packs": owned_packs,
+        "subscribed_packs": subscribed_packs,
+        "public_packs": public_packs,
+        "initial_pack": initial_pack,
+        "initial_stickers": initial_stickers,
     }
     return render(request, "stickers/foundry.html", context)
 

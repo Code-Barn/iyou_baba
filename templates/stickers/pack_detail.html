@@ -98,8 +98,11 @@
         </button>
         {% endif %}
 
-        <a href="/foundry/" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700 text-xs px-3 py-2 rounded-lg transition font-mono">
-          Foundry →
+        <a href="{% url 'stickers:foundry' %}?pack={{ pack.slug }}"
+           class="px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all shadow-sm flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700"
+           title="Open this pack in the interactive animation and scaling sandbox">
+          <span>🧪</span>
+          <span>Test in Foundry</span>
         </a>
 
         <!-- Fork Pack Action -->

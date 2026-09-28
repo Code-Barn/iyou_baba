@@ -1,0 +1,27 @@
+{% load static %}
+<div class="palette-item relative p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 hover:scale-105 transition select-none group"
+     draggable="true"
+     data-sha256="{{ sticker.sha256 }}"
+     data-title="{{ sticker.title }}"
+     data-src="{% if sticker.fallback_svg_data %}{{ sticker.fallback_svg_data }}{% else %}{{ sticker.blossom_url }}{% endif %}"
+     data-animated="{% if sticker.is_animated %}true{% else %}false{% endif %}"
+     data-mime="{{ sticker.mime_type }}"
+     data-width="{{ sticker.width|default:128 }}"
+     data-height="{{ sticker.height|default:128 }}"
+     title="{{ sticker.title }}">
+  {% if sticker.is_animated %}
+    <span class="absolute top-1 right-1 text-[8px] font-mono px-1 rounded bg-blue-500/90 text-white font-bold tracking-wider pointer-events-none">GIF</span>
+  {% endif %}
+  <div class="w-12 h-12 flex items-center justify-center mb-1 pointer-events-none">
+    {% if sticker.fallback_svg_data %}
+      <div class="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full pointer-events-none">
+        {{ sticker.fallback_svg_data|safe }}
+      </div>
+    {% else %}
+      <img src="{{ sticker.blossom_url }}" alt="{{ sticker.title }}" class="max-w-full max-h-full object-contain pointer-events-none">
+    {% endif %}
+  </div>
+  <span class="text-[9px] font-medium text-slate-600 dark:text-slate-300 truncate w-full text-center pointer-events-none">
+    {{ sticker.title }}
+  </span>
+</div>

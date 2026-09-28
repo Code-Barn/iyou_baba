@@ -381,6 +381,158 @@
     }
   }
 
+  function initFoundryPackSwapper() {
+    const selectEl = document.getElementById('foundry-pack-select');
+    const loaderEl = document.getElementById('pack-loading-indicator');
+    const dockEl = document.getElementById('foundry-palette-dock');
+    const container = document.getElementById('sandbox-container');
+
+    // Click delegation on palette dock to spawn sticker
+    if (dockEl) {
+      dockEl.addEventListener('click', (e) => {
+        const tile = e.target.closest('.palette-item');
+        if (!tile) return;
+        const src = tile.dataset.src;
+        if (!src) return;
+        const title = tile.dataset.title || tile.getAttribute('title') || 'Sticker';
+        const isAnimated = tile.dataset.animated === 'true';
+        const mimeType = tile.dataset.mime || (isAnimated ? 'image/gif' : '');
+        const width = parseInt(tile.dataset.width, 10) || 128;
+        const height = parseInt(tile.dataset.height, 10) || 128;
+        addStickerToCanvas(src, title, {
+          is_animated: isAnimated,
+          mime_type: mimeType,
+          width: width,
+          height: height,
+        });
+      });
+
+      // HTML5 Drag support from palette dock to canvas
+      dockEl.addEventListener('dragstart', (e) => {
+        const tile = e.target.closest('.palette-item');
+        if (!tile) return;
+        const dragData = {
+          src: tile.dataset.src,
+          title: tile.dataset.title || tile.getAttribute('title') || 'Sticker',
+          is_animated: tile.dataset.animated === 'true',
+          mime_type: tile.dataset.mime || (tile.dataset.animated === 'true' ? 'image/gif' : ''),
+          width: parseInt(tile.dataset.width, 10) || 128,
+          height: parseInt(tile.dataset.height, 10) || 128,
+        };
+        e.dataTransfer.setData('text/plain', JSON.stringify(dragData));
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+    }
+
+    // HTML5 Drop support on sandbox container
+    if (container) {
+      container.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (e.dataTransfer) {
+          e.dataTransfer.dropEffect = 'copy';
+        }
+      });
+
+      container.addEventListener('drop', (e) => {
+        e.preventDefault();
+        try {
+          const raw = e.dataTransfer.getData('text/plain');
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data && data.src) {
+            addStickerToCanvas(data.src, data.title || 'Sticker', data);
+          }
+        } catch (err) {
+          console.warn('Canvas drop parse error:', err);
+        }
+      });
+    }
+
+    // Pack dropdown change listener
+    if (selectEl && dockEl) {
+      selectEl.addEventListener('change', async (e) => {
+        const slug = e.target.value;
+        if (!slug) return;
+
+        if (loaderEl) loaderEl.classList.remove('hidden');
+
+        // Update hidden input on upload form if present
+        const uploadPackSlugInput = document.getElementById('upload-pack-slug');
+        if (uploadPackSlugInput) {
+          uploadPackSlugInput.value = slug;
+        }
+
+        try {
+          const resp = await fetch(`/api/v1/packs/${encodeURIComponent(slug)}/`);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+
+          dockEl.innerHTML = '';
+          const stickers = data.stickers || [];
+          if (stickers.length === 0) {
+            dockEl.innerHTML = '<p class="col-span-full text-center py-6 text-xs font-mono text-slate-400">No stickers found in this pack.</p>';
+          } else {
+            stickers.forEach((s) => {
+              const item = document.createElement('div');
+              item.className = 'palette-item relative p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 hover:scale-105 transition select-none group';
+              item.draggable = true;
+
+              const src = s.fallback_svg_data || s.blossom_url || s.src || '';
+              item.dataset.sha256 = s.sha256 || '';
+              item.dataset.title = s.title || 'Sticker';
+              item.dataset.src = src;
+              item.dataset.animated = s.is_animated ? 'true' : 'false';
+              item.dataset.mime = s.mime_type || (s.is_animated ? 'image/gif' : '');
+              item.dataset.width = s.width || 128;
+              item.dataset.height = s.height || 128;
+              item.title = s.title || 'Sticker';
+
+              let badgeHtml = '';
+              if (s.is_animated) {
+                badgeHtml = '<span class="absolute top-1 right-1 text-[8px] font-mono px-1 rounded bg-blue-500/90 text-white font-bold tracking-wider pointer-events-none">GIF</span>';
+              }
+
+              let mediaHtml = '';
+              if (s.fallback_svg_data) {
+                mediaHtml = `<div class="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full pointer-events-none">${s.fallback_svg_data}</div>`;
+              } else {
+                const imgSrc = s.blossom_url || s.src || '';
+                mediaHtml = `<img src="${imgSrc}" alt="${s.title}" class="max-w-full max-h-full object-contain pointer-events-none">`;
+              }
+
+              item.innerHTML = `
+                ${badgeHtml}
+                <div class="w-12 h-12 flex items-center justify-center mb-1 pointer-events-none">
+                  ${mediaHtml}
+                </div>
+                <span class="text-[9px] font-medium text-slate-600 dark:text-slate-300 truncate w-full text-center pointer-events-none">
+                  ${s.title || ''}
+                </span>
+              `;
+              dockEl.appendChild(item);
+            });
+          }
+
+          // Update window.history.replaceState so URL remains shareable
+          const url = new URL(window.location.href);
+          url.searchParams.set('pack', slug);
+          window.history.replaceState({}, '', url.toString());
+
+          if (window.babaDesk) {
+            window.babaDesk.showToast(`Loaded pack "${data.title || slug}"`, 'info');
+          }
+        } catch (err) {
+          console.error('Failed to swap pack:', err);
+          if (window.babaDesk) {
+            window.babaDesk.showToast(`Error loading pack: ${err.message}`, 'error');
+          }
+        } finally {
+          if (loaderEl) loaderEl.classList.add('hidden');
+        }
+      });
+    }
+  }
+
   // Expose to window
   window.babaSandbox = {
     init: initSandbox,
@@ -391,11 +543,13 @@
     sendBackward,
     clear: clearSandbox,
     exportPng: exportSandboxPng,
+    initPackSwapper: initFoundryPackSwapper,
   };
 
   document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('sandbox-container')) {
       initSandbox();
+      initFoundryPackSwapper();
     }
   });
 })();
