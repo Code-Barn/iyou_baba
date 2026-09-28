@@ -127,6 +127,10 @@ class PackItem(models.Model):
         """Alias for order field to align with ecosystem sequencing terminology."""
         return self.order
 
+    @display_order.setter
+    def display_order(self, value: int) -> None:
+        self.order = value
+
 
 class UserPackSubscriptionQuerySet(models.QuerySet):
     def filter(self, *args, **kwargs):

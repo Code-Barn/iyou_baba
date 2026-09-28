@@ -25,6 +25,7 @@ urlpatterns = [
 
     # UI Pages & Workbenches
     path("packs/new/", views.pack_create, name="pack_create"),
+    path("packs/<slug:slug>/fork/", views.pack_fork, name="pack_fork"),
     path("packs/<slug:slug>/edit/", views.pack_edit, name="pack_edit"),
     path("pack/<slug:slug>/edit/", views.pack_edit, name="pack_edit_alias"),
     path("plugin-demo/", views.plugin_demo, name="plugin_demo"),

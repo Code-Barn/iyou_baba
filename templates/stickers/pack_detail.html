@@ -102,6 +102,25 @@
           Foundry →
         </a>
 
+        <!-- Fork Pack Action -->
+        {% if request.user.is_authenticated %}
+          <form method="post" action="{% url 'stickers:pack_fork' slug=pack.slug %}" class="inline">
+            {% csrf_token %}
+            <button type="submit"
+                    class="px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all shadow-sm flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700">
+              <span>🍴</span>
+              <span>Fork Pack</span>
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'oidc_authentication_init' %}"
+             class="px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-all shadow-sm flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700"
+             title="Authenticate to fork this pack into your vault">
+            <span>🍴</span>
+            <span>Fork Pack</span>
+          </a>
+        {% endif %}
+
         {% if is_curator or user.username == pack.owner_did %}
         <a href="{% url 'stickers:pack_edit' pack.slug %}" class="bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60 text-xs font-mono px-3 py-2 rounded-lg transition flex items-center gap-1.5">
           <span>✏ Edit</span>

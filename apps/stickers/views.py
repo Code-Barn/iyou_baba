@@ -9,12 +9,19 @@ import json
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import HttpRequest, HttpResponse, HttpResponseForbidden, JsonResponse
+from django.http import (
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseForbidden,
+    JsonResponse,
+)
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from apps.stickers.forms import StickerPackForm
-from apps.stickers.models import Sticker, StickerPack, UserPackSubscription
+from apps.stickers.models import PackItem, Sticker, StickerPack, UserPackSubscription
 
 
 def _is_curator(user) -> bool:
@@ -89,6 +96,57 @@ def pack_create(request: HttpRequest) -> HttpResponse:
         form = StickerPackForm()
 
     return render(request, "stickers/pack_create.html", {"form": form})
+
+
+@login_required
+@require_POST
+def pack_fork(request: HttpRequest, slug: str) -> HttpResponse:
+    """
+    Fork an existing public pack into the authenticated user's sovereign vault.
+    Duplicates all PackItem associations and redirects to pack_edit.
+    """
+    source_pack = get_object_or_404(StickerPack, slug=slug)
+
+    # Permission check: must be public, or owned by requester, or requester is curator
+    if not source_pack.is_public and source_pack.owner_did != request.user.username and not _is_curator(request.user):
+        raise Http404("Sticker pack not found or access denied.")
+
+    # Generate a unique slug
+    base_slug = slugify(f"{source_pack.slug}-fork")
+    candidate_slug = base_slug
+    counter = 1
+    while StickerPack.objects.filter(slug=candidate_slug).exists():
+        counter += 1
+        candidate_slug = f"{base_slug}-{counter}"
+
+    # Create the forked pack instance
+    forked_pack = StickerPack.objects.create(
+        title=f"{source_pack.title} (Fork)",
+        slug=candidate_slug,
+        description=source_pack.description,
+        owner_did=request.user.username,
+        is_public=False,  # default to private draft until user publishes
+        is_canonical_default=False,
+    )
+
+    # Bulk clone PackItem relationships
+    source_items = PackItem.objects.filter(pack=source_pack).select_related("sticker")
+    new_items = [
+        PackItem(
+            pack=forked_pack,
+            sticker=item.sticker,
+            order=item.order,
+            category_tag=item.category_tag,
+        )
+        for item in source_items
+    ]
+    PackItem.objects.bulk_create(new_items)
+
+    messages.success(
+        request,
+        f"Successfully forked '{source_pack.title}' into your vault as '{forked_pack.title}'. Customize your stickers below!",
+    )
+    return redirect("stickers:pack_edit", slug=forked_pack.slug)
 
 
 def pack_detail(request: HttpRequest, slug: str) -> HttpResponse:
