@@ -257,9 +257,22 @@
       <div class="pack-sequencer-card sticker-card relative p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-between group shadow-xs transition"
            data-sticker-id="{{ item.sticker.id }}">
         
+        <!-- Prune Button Form -->
+        <form method="post" action="{% url 'stickers:pack_item_remove' slug=pack.slug item_id=item.id %}" class="absolute top-1.5 right-1.5 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+          {% csrf_token %}
+          <button type="submit" 
+                  onclick="return confirm('Remove this sticker from the pack?');" 
+                  class="p-1 rounded-md bg-white/90 dark:bg-slate-900/90 hover:bg-red-50 dark:hover:bg-red-950/80 text-slate-400 hover:text-red-600 border border-slate-200 dark:border-slate-700 shadow-sm transition"
+                  title="Remove from pack">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </form>
+
         <!-- Animated Badge -->
         {% if item.sticker.is_animated %}
-          <span class="baba-animated-badge absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-blue-500/90 text-white tracking-wider z-10 shadow-xs">
+          <span class="baba-animated-badge absolute top-2 right-2 group-hover:opacity-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-blue-500/90 text-white tracking-wider z-10 shadow-xs transition-opacity">
             GIF ({{ item.sticker.fps|floatformat:0 }} FPS)
           </span>
         {% endif %}
@@ -318,6 +331,20 @@
             ▶
           </button>
         </div>
+
+        {% if is_curator %}
+          <div class="w-full text-center pt-1.5 mt-1 border-t border-slate-100 dark:border-slate-800/60">
+            <form method="post" action="{% url 'stickers:sticker_purge' sha256=item.sticker.sha256 %}" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.path }}">
+              <button type="submit"
+                      onclick="return confirm('WARNING: This will permanently purge this sticker from ALL packs in the entire system. Proceed?');"
+                      class="text-[10px] font-mono text-red-500 hover:text-red-700 dark:hover:text-red-400 underline transition">
+                Purge Globally ✕
+              </button>
+            </form>
+          </div>
+        {% endif %}
 
       </div>
       {% empty %}

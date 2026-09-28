@@ -403,6 +403,53 @@ def pack_visibility_toggle(request: HttpRequest, slug: str) -> HttpResponse:
     return redirect("stickers:pack_edit", slug=pack.slug)
 
 
+@login_required
+@require_POST
+def pack_item_remove(request: HttpRequest, slug: str, item_id: int) -> HttpResponse:
+    """
+    Remove an individual sticker from a pack.
+    Permitted for pack owner or elevated curators.
+    Does not delete the underlying Sticker entity.
+    """
+    pack = get_object_or_404(StickerPack, slug=slug)
+    if pack.owner_did != request.user.username and not _is_curator(request.user):
+        raise Http404("Access denied.")
+
+    item = get_object_or_404(PackItem, id=item_id, pack=pack)
+    item.delete()
+
+    messages.success(request, "Sticker removed from pack.")
+    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER")
+    if next_url and next_url.startswith("/"):
+        return redirect(next_url)
+    return redirect("stickers:pack_edit", slug=pack.slug)
+
+
+@login_required
+@require_POST
+def sticker_purge(request: HttpRequest, sha256: str) -> HttpResponse:
+    """
+    Nuclear purge of a sticker across the entire vault.
+    Strictly restricted to elevated curators (Jolly Baba / CURATOR_DIDS).
+    """
+    if not _is_curator(request.user):
+        raise Http404("Curator authority required.")
+
+    sticker = get_object_or_404(Sticker, sha256=sha256)
+    pack_count = PackItem.objects.filter(sticker=sticker).count()
+    sticker.delete()  # Cascades to all PackItem associations
+
+    messages.warning(
+        request,
+        f"Sticker {sha256[:12]}... was permanently purged from the vault and unlinked from {pack_count} packs.",
+    )
+
+    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER")
+    if next_url and next_url.startswith("/"):
+        return redirect(next_url)
+    return redirect("stickers:index")
+
+
 @require_http_methods(["GET", "OPTIONS", "HEAD"])
 def api_user_drawer(request: HttpRequest, did: str) -> HttpResponse:
     """

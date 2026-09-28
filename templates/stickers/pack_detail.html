@@ -255,6 +255,20 @@
                 onclick="babaDesk.copyToClipboard('{{ item.sticker.blossom_url }}', 'Copied Blossom CDN URL!')">
           Copy Blossom URL
         </button>
+
+        {% if is_curator %}
+          <div class="w-full text-center pt-1.5 mt-1 border-t border-slate-200/80 dark:border-slate-700/60">
+            <form method="post" action="{% url 'stickers:sticker_purge' sha256=item.sticker.sha256 %}" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.path }}">
+              <button type="submit"
+                      onclick="return confirm('WARNING: This will permanently purge this sticker from ALL packs in the entire system. Proceed?');"
+                      class="text-[11px] font-mono text-red-500 hover:text-red-700 dark:hover:text-red-400 underline transition">
+                Purge Globally ✕
+              </button>
+            </form>
+          </div>
+        {% endif %}
       </div>
 
     </div>
