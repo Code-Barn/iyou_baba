@@ -18,7 +18,7 @@ from django.http import (
 )
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.text import slugify
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.stickers.forms import StickerPackForm
 from apps.stickers.models import PackItem, Sticker, StickerPack, UserPackSubscription
@@ -351,3 +351,106 @@ def plugin_demo(request: HttpRequest) -> HttpResponse:
         .first()
     )
     return render(request, "stickers/plugin_demo.html", {"canonical_pack": canonical_pack})
+
+
+@login_required
+@require_POST
+def pack_visibility_toggle(request: HttpRequest, slug: str) -> HttpResponse:
+    """
+    Toggle visibility of a pack between private draft (is_public=False)
+    and public catalog listing (is_public=True).
+    Restricted to pack owner (request.user.username) or elevated curators.
+    """
+    pack = get_object_or_404(StickerPack, slug=slug)
+
+    if pack.owner_did != request.user.username and not _is_curator(request.user):
+        raise Http404("Sticker pack not found or access denied.")
+
+    pack.is_public = not pack.is_public
+    pack.save(update_fields=["is_public", "updated_at"])
+
+    status_str = "published to the public catalog" if pack.is_public else "moved to your private drafts"
+    messages.success(request, f"Pack '{pack.title}' has been {status_str}.")
+
+    # Redirect back to referring page (edit desk or detail view)
+    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER")
+    if next_url and next_url.startswith("/"):
+        return redirect(next_url)
+    return redirect("stickers:pack_edit", slug=pack.slug)
+
+
+@require_http_methods(["GET", "OPTIONS", "HEAD"])
+def api_user_drawer(request: HttpRequest, did: str) -> HttpResponse:
+    """
+    Public egress API returning all sticker packs currently bookmarked
+    in a user's personal drawer (plus canonical default packs).
+    Includes CORS and Private Network Access (PNA) headers.
+    """
+    if request.method == "OPTIONS":
+        response = HttpResponse()
+        response["Access-Control-Allow-Origin"] = "*"
+        response["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+        response["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Requested-With"
+        response["Access-Control-Allow-Private-Network"] = "true"
+        return response
+
+    # 1. Fetch subscribed packs for this DID
+    subscribed_pack_ids = UserPackSubscription.objects.filter(
+        subscriber_did=did
+    ).values_list("pack_id", flat=True)
+
+    packs = list(StickerPack.objects.filter(id__in=subscribed_pack_ids))
+
+    # If requester is not the owner or curator, exclude non-public packs
+    is_owner = request.user.is_authenticated and request.user.username == did
+    if not is_owner and not _is_curator(request.user):
+        packs = [p for p in packs if p.is_public]
+
+    # If the user has no explicit subscriptions, include the canonical default pack
+    if not packs:
+        canonical = StickerPack.objects.filter(is_canonical_default=True).first()
+        if canonical:
+            packs = [canonical]
+
+    pack_data = []
+    for pack in packs:
+        items = PackItem.objects.filter(pack=pack).select_related("sticker").order_by("order")
+        stickers = []
+        for item in items:
+            s = item.sticker
+            stickers.append({
+                "sha256": s.sha256,
+                "mime_type": s.mime_type,
+                "blossom_url": s.blossom_url,
+                "fallback_svg": s.fallback_svg_data,
+                "width": s.width,
+                "height": s.height,
+                "is_animated": s.is_animated,
+                "frame_count": s.frame_count,
+                "fps": s.fps,
+                "category": item.category_tag,
+            })
+        pack_data.append({
+            "id": str(pack.id),
+            "title": pack.title,
+            "slug": pack.slug,
+            "description": pack.description,
+            "owner_did": pack.owner_did,
+            "is_canonical": pack.is_canonical_default,
+            "sticker_count": len(stickers),
+            "stickers": stickers,
+        })
+
+    response = JsonResponse({
+        "did": did,
+        "user_did": did,
+        "total_packs": len(pack_data),
+        "subscribed_packs_count": len(pack_data),
+        "packs": pack_data,
+    })
+    response["Access-Control-Allow-Origin"] = "*"
+    response["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+    response["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Requested-With"
+    response["Access-Control-Allow-Private-Network"] = "true"
+    return response
+

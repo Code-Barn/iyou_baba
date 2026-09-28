@@ -20,12 +20,13 @@ urlpatterns = [
     path("api/v1/packs/<slug:slug>/set-canonical/", api_views.set_canonical_pack_view, name="api_set_canonical_pack"),
     path("api/v1/packs/<slug:slug>/curate_default/", api_views.curate_default_pack_view, name="api_curate_default_pack"),
     path("api/v1/packs/<slug:slug>/remove-sticker/", api_views.remove_pack_sticker_view, name="api_remove_pack_sticker"),
-    path("api/v1/users/<str:did>/drawer/", api_views.user_drawer_view, name="api_user_drawer"),
+    path("api/v1/users/<str:did>/drawer/", views.api_user_drawer, name="api_user_drawer"),
     path("api/v1/users/<str:did>/drawer/toggle/", views.api_drawer_toggle, name="api_drawer_toggle"),
 
     # UI Pages & Workbenches
     path("packs/new/", views.pack_create, name="pack_create"),
     path("packs/<slug:slug>/fork/", views.pack_fork, name="pack_fork"),
+    path("packs/<slug:slug>/visibility/", views.pack_visibility_toggle, name="pack_visibility_toggle"),
     path("packs/<slug:slug>/edit/", views.pack_edit, name="pack_edit"),
     path("pack/<slug:slug>/edit/", views.pack_edit, name="pack_edit_alias"),
     path("plugin-demo/", views.plugin_demo, name="plugin_demo"),
