@@ -28,14 +28,10 @@
     <!-- Left: Brand Lockup & Sibling Domain Badge / Geographic Scope Capsule -->
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity shrink-0 group focus:outline-none" title="iyou_baba">
-        <img src="{% static 'img/logo_square_sm.png' %}"
-             onerror="this.onerror=null;this.src='{% static 'img/logo_square.png' %}';"
-             alt="baba"
-             class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150" />
-        <span class="flex items-center">
-          <span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span>
-          <span class="text-blue-600 dark:text-blue-400 font-extrabold">_baba</span>
-        </span>
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-500/10 dark:bg-blue-500/20 border border-blue-500/30 dark:border-blue-500/50 flex items-center justify-center text-blue-600 dark:text-blue-400 font-extrabold text-xl sm:text-2xl shadow-sm shrink-0 group-hover:scale-105 transition-transform duration-150 select-none">
+          <span>🏷️</span>
+        </div>
+        <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-blue-600 dark:text-blue-400 font-extrabold">_baba</span></span>
       </a>
 
       {% if user.is_authenticated or request.user.is_authenticated %}
@@ -59,7 +55,7 @@
       {% else %}
         <!-- Brandmark Descriptor Pill (Unauthenticated Session) -->
         <div id="brand-descriptor-pill"
-             class="inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
+             class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
           STICKER VAULT
         </div>
       {% endif %}
@@ -87,13 +83,13 @@
         </a>
       {% else %}
         <!-- Logged-Out Block: Live Poly Structure -->
-        <div class="flex items-center gap-2 text-xs">
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/20 bg-amber-50/50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-            <span class="italic text-xs text-slate-600 dark:text-slate-400">Sovereign Key Required</span>
+        <div class="flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-amber-500/20 bg-amber-50/50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 shrink-0">
+            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+            <span class="hidden sm:inline italic text-xs text-slate-600 dark:text-slate-400">Sovereign Key Required</span>
           </div>
-          <a href="{% url 'oidc_authentication_init' %}" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-sm transition-all flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <a href="{% url 'oidc_authentication_init' %}" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-sm transition-all flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
             </svg>
             <span>Authenticate</span>
